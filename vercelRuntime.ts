@@ -1,6 +1,6 @@
 import express, { type Express } from 'express';
 import type { AppConfig } from './config.ts';
-import { createApp, type CreateAppOptions } from './app.ts';
+import { createApp, type CreateAppOptions } from './createApp.ts';
 import mongoDB, { type DatabaseLifecycle } from './db.ts';
 import { createLogger, type Logger } from './logger.ts';
 import { connectRedis, type RedisResource } from './redisConnection.ts';

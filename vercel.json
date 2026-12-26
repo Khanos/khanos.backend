@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "fluid": true,
   "functions": {
-    "src/index.ts": {
+    "app.ts": {
       "includeFiles": "{views/**,README.md}"
     }
   },

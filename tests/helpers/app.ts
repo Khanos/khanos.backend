@@ -1,4 +1,4 @@
-import { createApp } from '../../app.ts';
+import { createApp } from '../../createApp.ts';
 import { parseConfig } from '../../config.ts';
 
 // Synthetic test credential, never loaded from the local environment.
