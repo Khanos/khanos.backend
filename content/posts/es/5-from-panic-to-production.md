@@ -1,6 +1,6 @@
 ---
 author: Epilef Rodriguez
-categories: ["job", "anxiety", "healthcare", "mental-health", "software-development", "well-being", "work-life-balance"]
+categories: ['job', 'anxiety', 'healthcare', 'mental-health', 'software-development', 'well-being', 'work-life-balance']
 date: 16/04/2024
 featured: false
 image: ../images/from-panic-to-production.jpeg
@@ -29,21 +29,21 @@ Como individuos, practicar el autocuidado es fundamental. Tomar descansos regula
 
 ## Aquí hay algunos consejos prácticos para superar la ansiedad:
 
-* Practicar la atención plena: Incorpora técnicas de atención plena como la respiración profunda, la meditación o el yoga en tu rutina diaria para reducir el estrés y promover la claridad mental.
+- Practicar la atención plena: Incorpora técnicas de atención plena como la respiración profunda, la meditación o el yoga en tu rutina diaria para reducir el estrés y promover la claridad mental.
 
-* Establecer límites: Establece límites claros entre el trabajo y la vida personal para evitar el agotamiento. Asigna horarios específicos para el trabajo, el ocio y la relajación, y cúmplelos diligentemente.
+- Establecer límites: Establece límites claros entre el trabajo y la vida personal para evitar el agotamiento. Asigna horarios específicos para el trabajo, el ocio y la relajación, y cúmplelos diligentemente.
 
-* Mantente activo: El ejercicio regular libera endorfinas, que son estimulantes naturales del estado de ánimo. Incorpora la actividad física en tu rutina, ya sea dando un paseo, corriendo o participando en tu deporte favorito.
+- Mantente activo: El ejercicio regular libera endorfinas, que son estimulantes naturales del estado de ánimo. Incorpora la actividad física en tu rutina, ya sea dando un paseo, corriendo o participando en tu deporte favorito.
 
-* Priorizar el autocuidado: Haz del autocuidado una prioridad participando en actividades que te brinden alegría y relajación. Ya sea leyendo un libro, escuchando música o pasando tiempo con seres queridos, reserva tiempo para actividades que nutran tu alma.
+- Priorizar el autocuidado: Haz del autocuidado una prioridad participando en actividades que te brinden alegría y relajación. Ya sea leyendo un libro, escuchando música o pasando tiempo con seres queridos, reserva tiempo para actividades que nutran tu alma.
 
-* Buscar apoyo: No dudes en pedir ayuda a amigos, familiares o profesionales de la salud mental. Hablar sobre tus sentimientos y preocupaciones puede proporcionar alivio y perspectiva.
+- Buscar apoyo: No dudes en pedir ayuda a amigos, familiares o profesionales de la salud mental. Hablar sobre tus sentimientos y preocupaciones puede proporcionar alivio y perspectiva.
 
-* Practicar el diálogo interno positivo: Desafía los pensamientos negativos y reemplázalos con afirmaciones positivas. Recuérdate a ti mismo tus fortalezas, logros y resiliencia para superar los desafíos.
+- Practicar el diálogo interno positivo: Desafía los pensamientos negativos y reemplázalos con afirmaciones positivas. Recuérdate a ti mismo tus fortalezas, logros y resiliencia para superar los desafíos.
 
-* Limitar la exposición a factores estresantes: Identifica los desencadenantes que agravan tu ansiedad y toma medidas para minimizar la exposición a ellos. Ya sea estableciendo límites con la tecnología, evitando situaciones estresantes o limitando la exposición a noticias negativas, prioriza tu bienestar mental.
+- Limitar la exposición a factores estresantes: Identifica los desencadenantes que agravan tu ansiedad y toma medidas para minimizar la exposición a ellos. Ya sea estableciendo límites con la tecnología, evitando situaciones estresantes o limitando la exposición a noticias negativas, prioriza tu bienestar mental.
 
-* Enfocarse en el presente: Practica vivir en el momento presente en lugar de obsesionarte con errores pasados o preocuparte por el futuro. Las técnicas de atención plena, como los ejercicios de enraizamiento, pueden ayudarte a anclarte en el momento presente y reducir la ansiedad.
+- Enfocarse en el presente: Practica vivir en el momento presente en lugar de obsesionarte con errores pasados o preocuparte por el futuro. Las técnicas de atención plena, como los ejercicios de enraizamiento, pueden ayudarte a anclarte en el momento presente y reducir la ansiedad.
 
 Al incorporar estas estrategias en tu vida diaria, puedes gestionar la ansiedad de manera efectiva y cultivar una mentalidad más saludable. Recuerda, pequeños pasos pueden conducir a mejoras significativas en tu bienestar general. No estás solo y hay apoyo disponible para ayudarte a navegar por momentos difíciles. ¡Cuídate y prioriza tu salud mental!
 

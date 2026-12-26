@@ -128,21 +128,23 @@ Example list response:
 
 ```json
 {
-  "data": [{
-    "id": "000000000000000000000001",
-    "slug": "en/my-next-post",
-    "language": "en",
-    "title": "My next post",
-    "author": "",
-    "anonymous": false,
-    "excerpt": "Article source in Markdown.",
-    "coverImage": "https://example.com/cover.jpg",
-    "categories": [],
-    "status": "draft",
-    "readingMinutes": 1,
-    "createdAt": "2026-10-04T12:00:00.000Z",
-    "updatedAt": "2026-10-04T12:00:00.000Z"
-  }],
+  "data": [
+    {
+      "id": "000000000000000000000001",
+      "slug": "en/my-next-post",
+      "language": "en",
+      "title": "My next post",
+      "author": "",
+      "anonymous": false,
+      "excerpt": "Article source in Markdown.",
+      "coverImage": "https://example.com/cover.jpg",
+      "categories": [],
+      "status": "draft",
+      "readingMinutes": 1,
+      "createdAt": "2026-10-04T12:00:00.000Z",
+      "updatedAt": "2026-10-04T12:00:00.000Z"
+    }
+  ],
   "pagination": { "page": 1, "limit": 25, "total": 1, "pages": 1 }
 }
 ```

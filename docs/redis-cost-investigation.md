@@ -77,14 +77,14 @@ downloaded, tracked GitHub source snapshot instead:
   logged in, the cutover checks above confirmed the backend revision, formation,
   configuration and add-on attachment.
 
-| Source | Observed responsibility |
-| --- | --- |
-| [rateLimitStore.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/rateLimitStore.js) | Existing memory and Redis adapters; Redis atomically runs INCR, first-increment PEXPIRE and PTTL in one EVAL. Keys are hashed and expire. |
-| [urlRateLimit.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/api/middlewares/urlRateLimit.js) | Emergency counter plus separate anonymous, relay, owner or unrelated API counter. Allowed ordinary requests consume two counters. Store failures return 503. |
-| [admission.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/api/middlewares/admission.js) | Authenticated frontend checks for aggregate, owner, failed authentication and resolver policies. Windows are 1 minute, or 10 minutes for failures. |
-| [frontend rateLimit.ts](https://github.com/Khanos/khanos.frontend/blob/31fa2cd0284d56c714d68375b4b4dcedf9baeaa6/src/server/rateLimit.ts) | Frontend calls backend admission over HTTPS; it does not need Redis credentials. Unavailable admission returns 503. |
+| Source                                                                                                                                                                                                                                                                                                                                                              | Observed responsibility                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [rateLimitStore.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/rateLimitStore.js)                                                                                                                                                                                                                                       | Existing memory and Redis adapters; Redis atomically runs INCR, first-increment PEXPIRE and PTTL in one EVAL. Keys are hashed and expire.                       |
+| [urlRateLimit.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/api/middlewares/urlRateLimit.js)                                                                                                                                                                                                                           | Emergency counter plus separate anonymous, relay, owner or unrelated API counter. Allowed ordinary requests consume two counters. Store failures return 503.    |
+| [admission.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/api/middlewares/admission.js)                                                                                                                                                                                                                                 | Authenticated frontend checks for aggregate, owner, failed authentication and resolver policies. Windows are 1 minute, or 10 minutes for failures.              |
+| [frontend rateLimit.ts](https://github.com/Khanos/khanos.frontend/blob/31fa2cd0284d56c714d68375b4b4dcedf9baeaa6/src/server/rateLimit.ts)                                                                                                                                                                                                                            | Frontend calls backend admission over HTTPS; it does not need Redis credentials. Unavailable admission returns 503.                                             |
 | [config.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/config.js), [redisConnection.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/redisConnection.js), [lifecycle.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/lifecycle.js) | Explicit memory/redis selection, one native client per process, TLS settings, bounded startup/recovery/shutdown. Redis failure does not silently select memory. |
-| [db.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/db.js), [URL model](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/api/models/UrlModel.js), [blog model](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/api/models/BlogPostModel.js) | MongoDB owns persistent short URL mappings and blog content. |
+| [db.js](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/db.js), [URL model](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/api/models/UrlModel.js), [blog model](https://github.com/Khanos/khanos.backend/blob/d5edd12070215ddfb311140cceb8fdea0872a628/api/models/BlogPostModel.js) | MongoDB owns persistent short URL mappings and blog content.                                                                                                    |
 
 Code graph discovery and coverage checks found stale backend generation
 2026-09-08 and frontend generation 2026-10-01; relevant files were missing,
@@ -93,12 +93,12 @@ source inspection of current GitHub files, not absence of graph matches.
 
 ## Free options
 
-| Option | Cost and fit | Material limits |
-| --- | --- | --- |
-| Existing memory adapter | $0 additional infrastructure; no provider or code rewrite | Exactly one backend Node process. Counters reset on process replacement. Separate processes have separate counts. Bound of 50,000 active entries; capacity errors fail closed. |
-| Upstash Free | $0; native TCP/TLS and required Lua/expiry commands | One Free DB, about 250 MB, 500,000 commands/month, 10 GB monthly bandwidth. Free-service inactivity policy applies. |
-| Aiven Free Valkey | $0 indefinitely without a card; Redis-compatible protocol and TLS | Single node, 1 CPU, 1 GB RAM with maxmemory at 50%; no SLA. Location/configuration can change and inactive services may be powered off. |
-| Redis Cloud Free | Not recommended for this public Heroku connection | Its specific TLS documentation explicitly excludes Free Essentials. |
+| Option                  | Cost and fit                                                      | Material limits                                                                                                                                                                |
+| ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Existing memory adapter | $0 additional infrastructure; no provider or code rewrite         | Exactly one backend Node process. Counters reset on process replacement. Separate processes have separate counts. Bound of 50,000 active entries; capacity errors fail closed. |
+| Upstash Free            | $0; native TCP/TLS and required Lua/expiry commands               | One Free DB, about 250 MB, 500,000 commands/month, 10 GB monthly bandwidth. Free-service inactivity policy applies.                                                            |
+| Aiven Free Valkey       | $0 indefinitely without a card; Redis-compatible protocol and TLS | Single node, 1 CPU, 1 GB RAM with maxmemory at 50%; no SLA. Location/configuration can change and inactive services may be powered off.                                        |
+| Redis Cloud Free        | Not recommended for this public Heroku connection                 | Its specific TLS documentation explicitly excludes Free Essentials.                                                                                                            |
 
 Provider sources: [Upstash pricing](https://upstash.com/pricing/redis),
 [Upstash compatibility](https://upstash.com/docs/redis/overall/compatibility),
@@ -127,8 +127,7 @@ Provider sources: [Upstash pricing](https://upstash.com/pricing/redis),
   excluding other activity. Frontend admission introduces more backend requests.
   This is a source-based estimate, not measured provider usage.
   [Command accounting](https://upstash.com/docs/redis/sdks/ratelimit-ts/costs).
-- Monthly quota exhaustion returns an error, which this application converts to
-  503. Measure traffic and include static assets, invalid requests and frontend
+- Monthly quota exhaustion returns an error, which this application converts to 503. Measure traffic and include static assets, invalid requests and frontend
   checks before deciding the Free allowance is sufficient.
   [Quota errors](https://upstash.com/docs/redis/troubleshooting/max_requests_limit).
 - Keep the database on Free for strictly $0 usage. The pricing FAQ says adding a

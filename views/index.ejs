@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <title>Khanos Backend API</title>
-  <link type="text/css" rel="stylesheet" href="styles/bootstrap.min.css">
-  <link type="text/css" rel="stylesheet" href="styles/main.css">
+  <link type="text/css" rel="stylesheet" href="/styles/bootstrap.min.css">
+  <link type="text/css" rel="stylesheet" href="/styles/main.css">
 </head>
 
 <body data-bs-theme="dark">
@@ -17,7 +17,7 @@
 
           <header class="api-header mb-5">
             <h1 class="display-5 fw-bold">Khanos Backend API</h1>
-            <p class="lead text-secondary">A small REST service: GitHub commit search and a Mongoose-backed URL shortener.</p>
+            <p class="lead text-secondary">A small REST service: GitHub commit search, a Mongoose-backed URL shortener, and a bilingual blog API.</p>
           </header>
 
           <% const groups = (routes && Array.isArray(routes)) ? routes : []; %>
@@ -33,7 +33,7 @@
                   <article class="endpoint-card card border-0 shadow-sm mb-4">
                     <div class="card-body p-4">
                       <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-2">
-                        <span class="method-badge method-<%= ep.method === 'GET' ? 'get' : (ep.method === 'POST' ? 'post' : (ep.method === 'PUT' ? 'put' : 'delete')) %> badge rounded-pill text-uppercase fs-6 px-3 py-2"><%= ep.method %></span>
+                        <span class="method-badge method-<%= ({ GET: 'get', POST: 'post', PUT: 'put', PATCH: 'patch' })[ep.method] || 'delete' %> badge rounded-pill text-uppercase fs-6 px-3 py-2"><%= ep.method %></span>
                         <code class="path code font-monospace text-truncate ms-3" style="max-width: 60ch;"><%= ep.path %></code>
                       </div>
                       <h3 class="h5 fw-semibold mb-2"><%= ep.summary %></h3>
@@ -99,9 +99,6 @@
   </section>
 
   <p class="footer-link text-center text-secondary py-4">This is a small fun project, you can view it on <a href="https://github.com/Khanos/khanos.backend" target="_blank" rel="noopener noreferrer">GitHub</a></p>
-  <script type="text/javascript" src="js/jquery.slim.min.js"></script>
-  <script type="text/javascript" src="js/popper.min.js"></script>
-  <script type="text/javascript" src="js/bootstrap.min.js"></script>
 </body>
 
 </html>

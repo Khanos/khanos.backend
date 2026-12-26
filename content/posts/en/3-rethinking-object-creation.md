@@ -1,6 +1,6 @@
 ---
 author: Epilef Rodriguez
-categories: ["javascipt class oop function patterns"]
+categories: ['javascipt class oop function patterns']
 date: 05/03/2024
 featured: false
 image: ../images/rethinking-object-creation.jpg
@@ -47,16 +47,15 @@ class User {
   }
 }
 
-const user1 = new User("Alice", "alice@example.com");
-
+const user1 = new User('Alice', 'alice@example.com');
 ```
 
 Now, let's address the scenario where you want to call the greet() method of a User when a button is clicked. However, directly assigning the method to the button's click property might lead to unexpected behavior:
 
 ```javascript
 const button = {
-  click: user1.greet
-}
+  click: user1.greet,
+};
 
 console.log(button.click()); // This will now print "Hello, my name is undefined"
 ```
@@ -65,13 +64,11 @@ The reason for this is because the `greet` method is a function defined within t
 
 ```javascript
 const button = {
-  click: user1.greet.bind(user1) // Bind 'greet' to 'user1' context
-}
+  click: user1.greet.bind(user1), // Bind 'greet' to 'user1' context
+};
 
 console.log(button.click()); // This will now print "Hello, my name is Alice"
-
 ```
-
 
 ## Using Factory Function:
 
@@ -86,8 +83,7 @@ function createUser(name, email) {
   };
 }
 
-const user1 = createUser("Alice", "alice@example.com");
-
+const user1 = createUser('Alice', 'alice@example.com');
 ```
 
 In this example, the factory function offers clearer object initialization logic and allows for potential variations in user object creation (e.g., adding admin privileges based on a flag).

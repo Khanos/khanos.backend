@@ -82,12 +82,13 @@ from other database startup failures. No listener is opened until the constraint
 
 ```javascript
 db.getCollection('urlmodels').createIndex(
-  { short_url: 1 }, { unique: true, name: 'unique_short_code', collation: { locale: 'simple' } }
-)
+  { short_url: 1 },
+  { unique: true, name: 'unique_short_code', collation: { locale: 'simple' } },
+);
 db.getCollection('urlmodels').createIndex(
   { original_url: 1 },
-  { unique: true, name: 'unique_original_url', collation: { locale: 'simple' } }
-)
+  { unique: true, name: 'unique_original_url', collation: { locale: 'simple' } },
+);
 ```
 
 5. Rerun preflight. Require `requiredIndexesPresent: true` and no data conflicts. The app

@@ -1,6 +1,6 @@
 ---
 author: Epilef Rodriguez
-categories: ["job interview linkedin tips"]
+categories: ['job interview linkedin tips']
 date: 16/02/2024
 featured: false
 image: ../images/laptop-workspace-unsplash.jpg

@@ -1,6 +1,6 @@
 ---
 author: Epilef Rodriguez
-categories: ["job", "anxiety", "healthcare", "mental-health", "software-development", "well-being", "work-life-balance"]
+categories: ['job', 'anxiety', 'healthcare', 'mental-health', 'software-development', 'well-being', 'work-life-balance']
 date: 16/04/2024
 featured: false
 image: ../images/from-panic-to-production.jpeg
@@ -29,21 +29,21 @@ As individuals, practicing self-care is paramount. Taking regular breaks, engagi
 
 ## Here are some actionable tips to help overcome anxiety:
 
-* Practice mindfulness: Incorporate mindfulness techniques such as deep breathing, meditation, or yoga into your daily routine to reduce stress and promote mental clarity.
+- Practice mindfulness: Incorporate mindfulness techniques such as deep breathing, meditation, or yoga into your daily routine to reduce stress and promote mental clarity.
 
-* Establish boundaries: Set clear boundaries between work and personal life to prevent burnout. Allocate specific times for work, leisure, and relaxation, and stick to them diligently.
+- Establish boundaries: Set clear boundaries between work and personal life to prevent burnout. Allocate specific times for work, leisure, and relaxation, and stick to them diligently.
 
-* Stay active: Regular exercise releases endorphins, which are natural mood boosters. Incorporate physical activity into your routine, whether it's going for a walk, jogging, or engaging in your favorite sport.
+- Stay active: Regular exercise releases endorphins, which are natural mood boosters. Incorporate physical activity into your routine, whether it's going for a walk, jogging, or engaging in your favorite sport.
 
-* Prioritize self-care: Make self-care a priority by engaging in activities that bring you joy and relaxation. Whether it's reading a book, listening to music, or spending time with loved ones, carve out time for activities that nourish your soul.
+- Prioritize self-care: Make self-care a priority by engaging in activities that bring you joy and relaxation. Whether it's reading a book, listening to music, or spending time with loved ones, carve out time for activities that nourish your soul.
 
-* Seek support: Don't hesitate to reach out to friends, family, or mental health professionals for support. Talking about your feelings and concerns can provide relief and perspective.
+- Seek support: Don't hesitate to reach out to friends, family, or mental health professionals for support. Talking about your feelings and concerns can provide relief and perspective.
 
-* Practice positive self-talk: Challenge negative thoughts and replace them with positive affirmations. Remind yourself of your strengths, accomplishments, and resilience in overcoming challenges.
+- Practice positive self-talk: Challenge negative thoughts and replace them with positive affirmations. Remind yourself of your strengths, accomplishments, and resilience in overcoming challenges.
 
-* Limit exposure to stressors: Identify triggers that exacerbate your anxiety and take steps to minimize exposure to them. Whether it's setting boundaries with technology, avoiding stressful situations, or limiting exposure to negative news, prioritize your mental well-being.
+- Limit exposure to stressors: Identify triggers that exacerbate your anxiety and take steps to minimize exposure to them. Whether it's setting boundaries with technology, avoiding stressful situations, or limiting exposure to negative news, prioritize your mental well-being.
 
-* Focus on the present: Practice living in the present moment rather than dwelling on past mistakes or worrying about the future. Mindfulness techniques such as grounding exercises can help anchor you in the present moment and reduce anxiety.
+- Focus on the present: Practice living in the present moment rather than dwelling on past mistakes or worrying about the future. Mindfulness techniques such as grounding exercises can help anchor you in the present moment and reduce anxiety.
 
 By incorporating these strategies into your daily life, you can effectively manage anxiety and cultivate a healthier mindset. Remember, small steps can lead to significant improvements in your overall well-being. You're not alone, and there is support available to help you navigate through challenging times. Take care and prioritize your mental health!
 

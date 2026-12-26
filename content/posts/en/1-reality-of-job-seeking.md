@@ -1,6 +1,6 @@
 ---
 author: Epilef Rodriguez
-categories: ["job interview linkedin tips"]
+categories: ['job interview linkedin tips']
 date: 16/02/2024
 featured: false
 image: ../images/laptop-workspace-unsplash.jpg
@@ -24,4 +24,3 @@ For someone like me, hailing from a third-world country where opportunities can 
 In the rapidly evolving world of technology, where innovation is paramount, shouldn't the hiring process reflect a more **progressive and inclusive** approach? Instead of erecting unnecessary hurdles, let's focus on creating pathways that empower candidates to showcase their skills and potential.
 
 It's my **humble opinion** that the current state of job seeking in the tech world is in dire need of reform. Let's work together to create a more **equitable** and **transparent** hiring process—one that values the contributions of all candidates, regardless of their background or geographic location.
-
