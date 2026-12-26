@@ -2,6 +2,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import express, { type Express } from 'express';
 import compression from 'compression';
+import cors from 'cors';
 import helmet from 'helmet';
 import { ROOT, type AppConfig } from './config.ts';
 import { createLogger, requestContext, type Logger } from './logger.ts';
@@ -56,8 +57,6 @@ export function createApp({
   // Trust only the socket hop, never earlier entries.
   app.set('trust proxy', config.rateLimitProxyMode === 'cidr' ? config.trustedProxyCidrs : 1);
   app.locals.log = log;
-  app.set('views', path.join(ROOT, 'views'));
-  app.set('view engine', 'ejs');
   app.use((req, res, next) => {
     req.requestId = randomUUID();
     res.setHeader('X-Request-ID', req.requestId);
@@ -79,7 +78,7 @@ export function createApp({
     );
     requestContext.run(req.requestId, next);
   });
-  app.use(helmet()); // Documentation uses only local external scripts.
+  app.use(helmet());
   app.use(compression());
   // Health endpoints must remain reachable during draining and rate-limit incidents.
   app.get('/health/live', (_req, res) => res.json({ status: 'ok' }));
@@ -107,7 +106,6 @@ export function createApp({
     },
     express.static(path.join(ROOT, 'public/blog-assets'), { maxAge: '1h' }),
   );
-  app.use(express.static(path.join(ROOT, 'public')));
   app.use(
     '/api',
     createRouter({
@@ -118,7 +116,7 @@ export function createApp({
         githubService || createGithubService({ baseUrl: config.githubBase, timeoutMs: config.githubTimeoutMs, log }),
     }),
   );
-  app.get('/', MainController.render);
+  app.get('/', cors({ methods: ['GET', 'HEAD'] }), MainController.root);
   app.use((_req, _res, next) => next(new ApiError(404, 'NOT_FOUND', 'Not found')));
   app.use(errorHandler);
   return app;

@@ -1,4 +1,4 @@
-/** Passive endpoint catalog shared by GET /api/ and the HTML documentation. */
+/** Passive endpoint catalog shared by GET / and GET /api/. */
 const errors = [
   { status: 400, description: 'Invalid input, code, path encoding or pagination.' },
   { status: 413, description: 'Body exceeds 100 KiB or form has over 100 parameters.' },
@@ -76,10 +76,10 @@ export const routes = [
       {
         method: 'GET',
         path: '/',
-        summary: 'API documentation page',
-        description: 'Cached repository-owned Markdown plus endpoint metadata; restart/watch to refresh.',
+        summary: 'API metadata and endpoint catalog (JSON)',
+        description: 'Returns service name, version, and the full endpoint catalog as JSON.',
         params: [],
-        responses: [{ status: 200, description: 'HTML documentation.' }],
+        responses: [{ status: 200, description: '{ service, version, endpoints: EndpointGroup[] }' }],
       },
       {
         method: 'GET',
@@ -265,32 +265,66 @@ export const routes = [
           database,
         ],
       },
-      ...['POST', 'PATCH', 'DELETE'].map((method) => ({
-        method,
-        path: method === 'POST' ? '/api/blog' : '/api/blog/:id',
-        summary: `${method} blog post (owner)`,
+      {
+        method: 'POST',
+        path: '/api/blog',
+        summary: 'POST blog post (owner)',
         description:
           'Existing OWNER_API_TOKEN bearer authentication. Strict input allowlist; no public writes. Full field definitions and examples in docs/blog.md.',
-        params:
-          method === 'POST'
-            ? [
-                {
-                  name: 'body',
-                  type: 'object',
-                  required: true,
-                  description: 'slug, language, title, content, coverImage; optional metadata.',
-                },
-              ]
-            : [{ name: 'id', type: 'string', required: true, description: '24 lowercase hex MongoDB ID.' }],
+        params: [
+          {
+            name: 'body',
+            type: 'object',
+            required: true,
+            description: 'slug, language, title, content, coverImage; optional metadata.',
+          },
+        ],
         responses: [
-          { status: method === 'POST' ? 201 : 200, description: method === 'DELETE' ? '{ id }' : 'Full blog post.' },
+          { status: 201, description: 'Full blog post.' },
+          authorization,
+          { status: 409, description: 'Duplicate slug.' },
+          ...errors,
+          database,
+        ],
+      },
+      {
+        method: 'PATCH',
+        path: '/api/blog/:id',
+        summary: 'PATCH blog post (owner)',
+        description:
+          'Existing OWNER_API_TOKEN bearer authentication. Strict partial input allowlist; no public writes. Full field definitions and examples in docs/blog.md.',
+        params: [
+          { name: 'id', type: 'string', required: true, description: '24 lowercase hex MongoDB ID.' },
+          {
+            name: 'body',
+            type: 'object',
+            required: true,
+            description: 'One or more editable blog fields (slug, language, title, content, coverImage, etc.).',
+          },
+        ],
+        responses: [
+          { status: 200, description: 'Full blog post.' },
           authorization,
           { status: 404, description: 'Blog post not found.' },
           { status: 409, description: 'Duplicate slug.' },
           ...errors,
           database,
         ],
-      })),
+      },
+      {
+        method: 'DELETE',
+        path: '/api/blog/:id',
+        summary: 'DELETE blog post (owner)',
+        description: 'Existing OWNER_API_TOKEN bearer authentication. Permanently deletes a blog post by MongoDB ID.',
+        params: [{ name: 'id', type: 'string', required: true, description: '24 lowercase hex MongoDB ID.' }],
+        responses: [
+          { status: 200, description: '{ id }' },
+          authorization,
+          { status: 404, description: 'Blog post not found.' },
+          ...errors,
+          database,
+        ],
+      },
     ],
   },
   {

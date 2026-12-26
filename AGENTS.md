@@ -4,8 +4,8 @@ This file contains guidelines for AI coding agents working in this repository.
 
 ## Project Context and Discovery
 
-- This is a TypeScript Express 5/Mongoose backend for GitHub commit queries,
-  URL shortening and bilingual blog storage, with EJS documentation pages.
+- This is a JSON-only TypeScript Express 5/Mongoose backend for GitHub commit queries,
+  URL shortening and bilingual blog storage.
 - Use npm and preserve `package-lock.json`. `package.json` specifies Node 24.x
   and npm 11.x. There is no build script; Node 24 runs `.ts` directly via native
   type stripping (`erasableSyntaxOnly` + `verbatimModuleSyntax`).
@@ -91,8 +91,8 @@ validation. Documentation-only changes normally need `git diff --check`.
   route JSDoc, README and real-router contracts consistent. README rendering is cached
   per process; restart/Node watch refreshes it.
 - Express 5 forwards rejected async controller promises. Known application failures use
-  `ApiError`; the shared boundary returns safe JSON `{ error, code, requestId }` for API
-  paths and separate HTML for documentation paths. Never forward/log private exceptions.
+  `ApiError`; the shared boundary returns safe JSON `{ error, code, requestId }` for all
+  paths. Never forward/log private exceptions.
 - Success shapes stay feature-specific. Listing is owner-only and cursor-paginated;
   projections retain `_id`, `original_url`, `short_url`, `creation_date` and omit `__v`.
 - Google Gemini remains retired: `/api/gemini` and descendants return 410 JSON before

@@ -33,7 +33,7 @@ it('returns unsupported encoding as 415', async () => {
     ).status,
   ).toBe(415);
 });
-it('returns API 404 JSON and documentation 404 HTML, including non-GET requests', async () => {
+it('returns 404 JSON for unmatched API and non-API paths, including non-GET requests', async () => {
   for (const path of ['/api/unknown', '/api/unknown?private=synthetic', '/api?unused=x']) {
     const response = await request(appFor()).delete(path);
     expect(response.status).toBe(404);
@@ -41,16 +41,18 @@ it('returns API 404 JSON and documentation 404 HTML, including non-GET requests'
   }
   const response = await request(appFor()).get('/unknown');
   expect(response.status).toBe(404);
-  expect(response.headers['content-type']).toMatch(/text\/html/);
+  expect(response.headers['content-type']).toMatch(/application\/json/);
+  expect(response.body.code).toBe('NOT_FOUND');
 });
-it('returns safe HTML for documentation exceptions', async () => {
-  const spy = jest.spyOn(MainController, 'render').mockImplementation(() => {
+it('returns safe JSON for root exceptions', async () => {
+  const spy = jest.spyOn(MainController, 'root').mockImplementation(() => {
     throw new Error('private error');
   });
   try {
     const response = await request(appFor()).get('/');
     expect(response.status).toBe(500);
-    expect(response.text).toContain('Internal server error');
+    expect(response.headers['content-type']).toMatch(/application\/json/);
+    expect(response.body).toMatchObject({ error: 'Internal server error', code: 'INTERNAL_ERROR' });
     expect(response.text).not.toContain('private error');
   } finally {
     spy.mockRestore();
