@@ -1,6 +1,6 @@
 ---
 author: Epilef Rodriguez
-categories: ["tools platform project trend"]
+categories: ['tools platform project trend']
 date: 18/02/2024
 featured: false
 image: ../images/remote-work-tools.jpg

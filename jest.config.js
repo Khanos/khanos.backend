@@ -1,15 +1,21 @@
 export default {
   testEnvironment: 'node',
-  testMatch: ['**/tests/**/*.test.js'],
-  collectCoverageFrom: ['**/api/**/*.js'],
+  testMatch: ['**/tests/**/*.test.ts'],
+  collectCoverageFrom: ['**/api/**/*.ts'],
+  extensionsToTreatAsEsm: ['.ts'],
+  moduleFileExtensions: ['ts', 'js', 'json'],
   transform: {
-    '^.+\\.js$': 'babel-jest',
+    '^.+\\.ts$': [
+      '@swc/jest',
+      {
+        jsc: {
+          parser: { syntax: 'typescript' },
+          target: 'es2024',
+        },
+      },
+    ],
   },
-  coveragePathIgnorePatterns: [
-    'node_modules',
-    'tests',
-    'api/mocks',
-  ],
+  coveragePathIgnorePatterns: ['node_modules', 'tests'],
   coverageThreshold: {
     global: {
       statements: 99,

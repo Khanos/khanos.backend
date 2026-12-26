@@ -66,5 +66,6 @@ typings/
 uploads/
 .uploads/*
 .DS_Store
+.codebase-memory/
 .env.*
 !.env.example

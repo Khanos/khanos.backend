@@ -9,11 +9,11 @@ behind a shared middleware stack and covered by tests.
 
 All endpoints below are mounted under `/api/` (see `app.js` and `api/routes/index.js`). The JSON route catalog is served at `GET /api/`.
 
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /api/github/getCommits/:word` | Search public commit messages by phrase |
-| `GET /api/github/getCommitsByRepoAndOwner/:owner/:repo` | Commits for a specific repository |
-| `GET /api/url` · `POST /api/url/create` · `GET /api/url/:short_url` · `DELETE /api/url/delete/:short_url` | Mongoose-backed URL shortener |
+| Endpoint                                                                                                  | Purpose                                 |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `GET /api/github/getCommits/:word`                                                                        | Search public commit messages by phrase |
+| `GET /api/github/getCommitsByRepoAndOwner/:owner/:repo`                                                   | Commits for a specific repository       |
+| `GET /api/url` · `POST /api/url/create` · `GET /api/url/:short_url` · `DELETE /api/url/delete/:short_url` | Mongoose-backed URL shortener           |
 
 The Google Gemini API has been retired. Legacy `/api/gemini` and `/api/gemini/*`
 endpoints now respond with HTTP **410 Gone** and `{ "error": "Google Gemini API has been retired." }`.
@@ -181,6 +181,7 @@ data cleanliness, ingress policy, provider quotas or hosted CI success. The impl
 status file records separately performed live public GitHub checks.
 
 ## Project Structure
+
 The project has the following structure:
 
 - **api/:** Contains the controllers, middlewares, models, routes, and services for the application.
@@ -189,21 +190,26 @@ The project has the following structure:
 - **views/:** Contains the view templates for the application.
 
 ### Controllers
+
 - **MainController.js:** Handles the main routes of the application.
 - **GithubController.js:** Handles the GitHub-related routes of the application.
 - **UrlShortenerController.js:** Handles the URL shortening related routes of the application.
 
 ### Services
+
 - **GithubService.js:** Service to interact with the GitHub API.
 - **UrlShortenerService.js:** Short-code generation and lookup for the URL shortener.
 
 ### Middlewares
+
 - **errorHandler.js:** Central error handler; every route delegates its failures here.
 
 ### Models
+
 - **UrlModel.js:** Model for URL data.
 
 ### License
+
 Licensed under the [GNU Lesser General Public License v3.0](LICENSE).
 
 ## Blog

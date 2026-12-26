@@ -4,18 +4,14 @@ This file contains guidelines for AI coding agents working in this repository.
 
 ## Project Context and Discovery
 
-- This is a JavaScript Express 5/Mongoose backend for GitHub commit queries
+- This is a TypeScript Express 5/Mongoose backend for GitHub commit queries,
   URL shortening and bilingual blog storage, with EJS documentation pages.
 - Use npm and preserve `package-lock.json`. `package.json` specifies Node 24.x
-  and npm 11.x. There is no build script; the server runs JavaScript directly.
+  and npm 11.x. There is no build script; Node 24 runs `.ts` directly via native
+  type stripping (`erasableSyntaxOnly` + `verbatimModuleSyntax`).
 - Start with the parent workspace guidance and `../questlog/INDEX.md` for related
   handoffs. Preserve existing architecture and keep changes scoped to the task.
-- Graph project: `home-epi-Work-khanos.backend`. Confirm it with `list_projects`
-  or `index_status`; prefer `search_graph`, `trace_path`, and `get_code_snippet`
-  for structural discovery. Check coverage for every relied-on path and read
-  source directly for partial, stale, excluded, or untracked paths, including EJS
-  templates. Graph coverage is best-effort, not proof of completeness.
-- Use `rg` for literals, configuration, non-code files, and graph gaps.
+- Use `rg` for literals, configuration, and non-code files.
 
 ## Build / Lint / Test Commands
 
@@ -26,8 +22,11 @@ This file contains guidelines for AI coding agents working in this repository.
 - **Run a single test file**: `npm test -- path/to/test.test.js`
 - **Run a single test by name**: `npm test -- -t "test name"`
 - **Run tests in watch mode**: `npm run test:watch`
-- **Lint entire codebase**: `npm run lint`
-- **Lint a specific file**: `./node_modules/eslint/bin/eslint.js path/to/file.js`
+- **Typecheck**: `npm run typecheck` (`tsc --noEmit`)
+- **Lint entire codebase**: `npm run lint` (`oxlint --type-aware --deny-warnings`)
+- **Lint a specific file**: `npx oxlint path/to/file.ts`
+- **Format / check formatting**: `npm run format` / `npm run format:check` (`oxfmt`)
+- **Dead code & unused deps**: `npm run knip`
 
 **Note**: The environment variable `TEST=true` is set automatically when running `npm test`.
 
@@ -67,7 +66,6 @@ validation. Documentation-only changes normally need `git diff --check`.
 ├── api/
 │   ├── controllers/    # Express route handlers (thin, delegate to services)
 │   ├── middlewares/     # Custom Express middleware (error handling, auth, etc.)
-│   ├── mocks/          # Mock data for testing
 │   ├── models/         # Mongoose schemas and models
 │   ├── routes/         # Express router definitions
 │   ├── services/       # Business logic and external API calls
@@ -104,11 +102,13 @@ validation. Documentation-only changes normally need `git diff --check`.
 ## Code Style Guidelines
 
 ### Module System
+
 - Use ES modules (`import`/`export`) for application code; `.cjs` tool configs use CommonJS.
 - Application file extensions are `.js`; preserve existing `.cjs` tool configs.
 - Import order: third-party modules first, then local modules (separated by a blank line).
 
 ### Formatting
+
 - No formatter is configured; follow the existing code style.
 - Use 2 spaces for indentation.
 - Use single quotes for strings.
@@ -117,6 +117,7 @@ validation. Documentation-only changes normally need `git diff --check`.
 - Use semicolons at the end of statements (optional but consistent).
 
 ### Naming Conventions
+
 - **Variables, functions, parameters**: `camelCase`
 - **Classes, models, components**: `PascalCase`
 - **Constants**: `UPPER_SNAKE_CASE`
@@ -124,21 +125,25 @@ validation. Documentation-only changes normally need `git diff --check`.
 - **Test files**: `*.test.js` placed in a parallel `tests/` directory.
 
 ### Types
+
 - No TypeScript; use JSDoc comments for complex objects when needed.
 - Use descriptive variable names; avoid abbreviations.
 
 ### Error Handling
+
 - Thin async controllers delegate failures to Express 5 and the centralized boundary.
 - Services classify dependency failures with safe application errors.
 - Preserve documented success shapes; document intentional status/contract changes.
 - Do not expose credentials or provider details through error messages or logs.
 
 ### Imports
+
 - Use default exports for main module (controller, service, model).
 - Use named imports for utilities (e.g., `{ Router }` from `'express'`).
 - Avoid wildcard imports.
 
 ### API Design
+
 - RESTful routes; keep controllers thin.
 - Validate request parameters early in the controller.
 - Use middleware for cross‑cutting concerns (auth, logging, etc.).
@@ -146,8 +151,8 @@ validation. Documentation-only changes normally need `git diff --check`.
 ### Testing
 
 - Use Jest/Supertest against the actual app/router. Native ESM is retained; npm scripts
-  set `NODE_OPTIONS=--experimental-vm-modules` for Jest 29, and mock-using tests import
-  `jest` from `@jest/globals`. Babel preserves ESM.
+  set `NODE_OPTIONS=--experimental-vm-modules` for Jest 30, and mock-using tests import
+  `jest` from `@jest/globals`. No Babel transform is required.
 - Restore spies/global/environment changes. Use synthetic credentials and safe fixtures.
 - Coverage remains 99% globally for statements, branches, functions and lines over
   `api/**/*.js`, excluding the pre-existing mocks. Do not lower or bypass the full gate.
@@ -162,6 +167,7 @@ validation. Documentation-only changes normally need `git diff --check`.
   ingress behavior, or hosted CI. State these boundaries accurately.
 
 ### Database
+
 - Use Mongoose for MongoDB interactions.
 - Define schemas in `api/models/` and use async/await.
 - URL uniqueness is mandatory, with auto-index/auto-create disabled. Startup only checks
@@ -169,6 +175,7 @@ validation. Documentation-only changes normally need `git diff --check`.
 - Never silently delete duplicates or rewrite issued codes.
 
 ### Blog
+
 - Blog follows controller → service factory → Mongoose model, matching existing URL layers.
 - `blogposts` stores Markdown source, language-prefixed unique slug, explicit status and UTC dates.
 - Public reads expose only published, non-future posts; full bodies are excluded from lists.
@@ -183,6 +190,7 @@ validation. Documentation-only changes normally need `git diff --check`.
 - Tests use owned disposable MongoDB, never configured databases. Production rollout is separate.
 
 ### Security
+
 - Never commit secrets; use `.env` files and load them via `dotenv`.
 - Use `helmet` and `cors` middleware in production.
 - Use `express-rate-limit` to protect against brute‑force attacks (disabled when `TEST=true`).
@@ -190,28 +198,29 @@ validation. Documentation-only changes normally need `git diff --check`.
 - Rate limiting configuration via `RATE_LIMIT_WINDOW_MS` and `RATE_LIMIT_MAX` environment variables.
 
 ### Debugging
+
 - Use the structured allowlisted logger and request IDs. Never log raw URLs, headers,
   original URLs, search text, tokens, exception messages or provider bodies.
 
 ### Linting
-- The project uses ESLint with `eslint:recommended` and `plugin:jest/recommended`.
-- Linting runs automatically in CI; ensure no errors before committing.
+
+- The project uses Oxlint (`.oxlintrc.json`) with `node`, `oxc`, and `jest` (on `tests/**`) plugins and `--deny-warnings`.
+- Linting runs automatically in CI; ensure no errors or warnings before committing.
 - CI targets verified default `main` and retained `master`, checks Node 24/npm 11,
   runs `npm ci --no-audit`, verifies a pinned disposable MongoDB binary, then lint/tests.
   Job name `build` is retained. No deployment/protection changes are authorized.
 - Use `npm run lint` to check the entire codebase.
-- The parser is `@babel/eslint-parser` with Babel preset for ES modules.
-- No custom rules are configured; rely on ESLint defaults.
 
 ### Commit Conventions
+
 - Write clear, concise commit messages.
 - Use imperative mood (e.g., "Add feature" not "Added feature").
 - Reference issue numbers when relevant (e.g., "Fix #123").
 - Keep commits focused on a single change.
 
 ## Additional Notes
+
 - Use the declared Node 24.x/npm 11.x engines rather than assuming a machine's exact versions.
-- Babel is used for Jest transformations (see `jest.config.js`).
 - When adding new dependencies, ensure they are compatible with ES modules.
 - Keep controllers thin; move business logic to services.
 - Use the existing middleware pattern for new cross‑cutting concerns.

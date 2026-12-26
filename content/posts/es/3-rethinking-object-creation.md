@@ -1,6 +1,6 @@
 ---
 author: Epilef Rodriguez
-categories: ["javascipt class oop function patterns"]
+categories: ['javascipt class oop function patterns']
 date: 05/03/2024
 featured: false
 image: ../images/rethinking-object-creation.jpg
@@ -47,16 +47,15 @@ class User {
   }
 }
 
-const user1 = new User("Alice", "alice@example.com");
-
+const user1 = new User('Alice', 'alice@example.com');
 ```
 
 Ahora, abordemos el escenario en el que deseas llamar al método greet() de un Usuario cuando se hace clic en un botón. Sin embargo, asignar directamente el método a la propiedad click del botón podría conducir a un comportamiento inesperado:
 
 ```javascript
 const button = {
-  click: user1.greet
-}
+  click: user1.greet,
+};
 
 console.log(button.click()); // Esto ahora imprimirá "Hello, my name is undefined"
 ```
@@ -65,13 +64,11 @@ La razón de esto es porque el método `greet` es una función definida dentro d
 
 ```javascript
 const button = {
-  click: user1.greet.bind(user1) // Bind 'greet' al contexto de 'user1'
-}
+  click: user1.greet.bind(user1), // Bind 'greet' al contexto de 'user1'
+};
 
 console.log(button.click()); // Esto ahora imprimirá  "Hello, my name is Alice"
-
 ```
-
 
 ## Usando Función de Fábrica:
 
@@ -86,8 +83,7 @@ function createUser(name, email) {
   };
 }
 
-const user1 = createUser("Alice", "alice@example.com");
-
+const user1 = createUser('Alice', 'alice@example.com');
 ```
 
 En este ejemplo, la función de fábrica ofrece una lógica de inicialización de objetos más clara y permite posibles variaciones en la creación de objetos de usuario (por ejemplo, agregar privilegios de administrador basados en un indicador).

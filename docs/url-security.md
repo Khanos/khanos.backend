@@ -13,13 +13,13 @@ dedicated relay tokens, sessions and public DTO changes are deferred policy deci
 These are staging starting points, not measured production capacity. All limits are finite;
 use aggregate status/class counts and latency to tune them without logging sensitive URLs.
 
-| Class | Default | Identity and configuration |
-| --- | --- | --- |
-| Anonymous URL requests, including invalid authorization and malformed owner requests | 60/minute | Authoritative `req.ip`, IPv6 /56 grouping; `URL_RATE_LIMIT_ANONYMOUS_MAX` |
-| Verified bearer public GET/HEAD lookup relay | 300/minute | Verified owner principal shared by all trusted server relays; `URL_RATE_LIMIT_RELAY_MAX` |
-| Verified owner URL list/create/delete | 60/minute | Same principal in a separate bucket; `URL_RATE_LIMIT_OWNER_MAX` |
-| Unrelated API/docs/assets | 50/5 minutes | Authoritative client IP; existing `RATE_LIMIT_MAX` and `RATE_LIMIT_WINDOW_MS` |
-| Emergency aggregate | 5000/minute | All non-health requests together; `RATE_LIMIT_SAFETY_MAX` |
+| Class                                                                                | Default      | Identity and configuration                                                               |
+| ------------------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------- |
+| Anonymous URL requests, including invalid authorization and malformed owner requests | 60/minute    | Authoritative `req.ip`, IPv6 /56 grouping; `URL_RATE_LIMIT_ANONYMOUS_MAX`                |
+| Verified bearer public GET/HEAD lookup relay                                         | 300/minute   | Verified owner principal shared by all trusted server relays; `URL_RATE_LIMIT_RELAY_MAX` |
+| Verified owner URL list/create/delete                                                | 60/minute    | Same principal in a separate bucket; `URL_RATE_LIMIT_OWNER_MAX`                          |
+| Unrelated API/docs/assets                                                            | 50/5 minutes | Authoritative client IP; existing `RATE_LIMIT_MAX` and `RATE_LIMIT_WINDOW_MS`            |
+| Emergency aggregate                                                                  | 5000/minute  | All non-health requests together; `RATE_LIMIT_SAFETY_MAX`                                |
 
 URL classes and the emergency ceiling use `URL_RATE_LIMIT_WINDOW_MS` (default 60000).
 The emergency ceiling intentionally can limit all clients during an incident. Below that ceiling,
