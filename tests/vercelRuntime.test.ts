@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import request from 'supertest';
 import { createVercelApp } from '../vercelRuntime.ts';
-import { createApp } from '../app.ts';
+import { createApp } from '../createApp.ts';
 import { config } from './helpers/app.ts';
 
 const runtime = { ...config, test: false, rateLimitProxyMode: 'vercel' };

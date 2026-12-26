@@ -5,7 +5,7 @@ import request from 'supertest';
 import mongoose from 'mongoose';
 import { start } from '../lifecycle.ts';
 import mongoDB, { requireUrlIndexes } from '../db.ts';
-import { createApp } from '../app.ts';
+import { createApp } from '../createApp.ts';
 import { config } from './helpers/app.ts';
 
 const runtime = { ...config, test: false, port: 0, bindHost: '127.0.0.1', shutdownTimeoutMs: 1000 };
