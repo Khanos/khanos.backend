@@ -1,4 +1,4 @@
-import { hashCode, validateUrl, shortCode, positiveInteger, normalizeIpKey } from '../../api/utils/index.ts';
+import { hashCode, validateUrl, shortCode, positiveInteger, normalizeIpKey } from '../../src/api/utils/index.ts';
 
 it('reproduces the old collision without using hash identity for creation', () => {
   expect(hashCode('https://example.com/782')).toBe(9376);

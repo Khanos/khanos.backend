@@ -1,4 +1,4 @@
-import type { Logger } from '../../logger.ts';
+import type { Logger } from '../../../logger.ts';
 import BlogPostModel from '../models/BlogPostModel.ts';
 import ApiError from '../utils/ApiError.ts';
 import { blogInput, preparedPost, type BlogAdminListQuery, type BlogListQuery } from '../utils/blog.ts';

@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import request from 'supertest';
 import { createLogger } from '../logger.ts';
-import { createGithubService } from '../api/services/GithubService.ts';
+import { createGithubService } from '../src/api/services/GithubService.ts';
 import { appFor } from './helpers/app.ts';
 
 it('logs safe fields only with generated correlation IDs and route templates', async () => {

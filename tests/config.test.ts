@@ -21,6 +21,8 @@ it('explicitly chooses environment, database and bind address', () => {
   );
   expect(Object.isFrozen(dev)).toBe(true);
   expect(dev.trustedProxyCidrs).toBe(false);
+  expect(parseConfig({ ...base, RATE_LIMIT_PROXY_MODE: 'vercel' }).rateLimitProxyMode).toBe('vercel');
+  expect(() => parseConfig({ ...base, RATE_LIMIT_PROXY_MODE: 'vercel', TRUSTED_PROXY_CIDRS: '127.0.0.1' })).toThrow();
   expect(dev.urlRateLimitMax).toEqual({ anonymous: 60, relay: 300, owner: 60 });
 });
 it.each([

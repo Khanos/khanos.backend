@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import mongoose from 'mongoose';
-import BlogPostModel from '../api/models/BlogPostModel.ts';
-import type { PreparedBlogPost } from '../api/utils/blog.ts';
+import BlogPostModel from '../src/api/models/BlogPostModel.ts';
+import type { PreparedBlogPost } from '../src/api/utils/blog.ts';
 import { readBlogSources } from './blog-source.ts';
 import { readUrlIndexes, requireBlogIndexes } from '../db.ts';
 

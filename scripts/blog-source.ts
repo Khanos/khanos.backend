@@ -12,7 +12,7 @@ import {
   type SurveyLanguage,
 } from '../content/state-of-devs-charts.ts';
 import survey from '../content/state-of-devs-2026.json' with { type: 'json' };
-import { preparedPost, type PreparedBlogPost } from '../api/utils/blog.ts';
+import { preparedPost, type PreparedBlogPost } from '../src/api/utils/blog.ts';
 
 const sourceRoot = fileURLToPath(new URL('../content/posts/', import.meta.url));
 const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

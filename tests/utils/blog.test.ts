@@ -8,7 +8,7 @@ import {
   blogId,
   preparedPost,
   articleText,
-} from '../../api/utils/blog.ts';
+} from '../../src/api/utils/blog.ts';
 const input = {
   slug: 'en/test',
   language: 'en',

@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import http from 'node:http';
 import request from 'supertest';
-import { createGithubService } from '../../api/services/GithubService.ts';
+import { createGithubService } from '../../src/api/services/GithubService.ts';
 import { appFor } from '../helpers/app.ts';
 
 const paging = { page: 1, perPage: 30 };

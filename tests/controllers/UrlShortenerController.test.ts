@@ -1,8 +1,8 @@
 import { jest } from '@jest/globals';
 import request from 'supertest';
 import { appFor, authorization } from '../helpers/app.ts';
-import ApiError from '../../api/utils/ApiError.ts';
-import { createUrlService } from '../../api/services/UrlShortenerService.ts';
+import ApiError from '../../src/api/utils/ApiError.ts';
+import { createUrlService } from '../../src/api/services/UrlShortenerService.ts';
 
 const record = { original_url: 'https://example.com', short_url: 123, creation_date: '2026-01-01' };
 let service;

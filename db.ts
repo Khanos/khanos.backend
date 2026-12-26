@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import type { AppConfig } from './config.ts';
-import BlogPostModel from './api/models/BlogPostModel.ts';
-import UrlModel from './api/models/UrlModel.ts';
+import BlogPostModel from './src/api/models/BlogPostModel.ts';
+import UrlModel from './src/api/models/UrlModel.ts';
 
 export interface MongoIndexInfo {
   name?: string;

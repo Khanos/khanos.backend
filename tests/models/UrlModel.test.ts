@@ -1,4 +1,4 @@
-import UrlModel from '../../api/models/UrlModel.ts';
+import UrlModel from '../../src/api/models/UrlModel.ts';
 
 it('strips unknown fields through the actual Mongoose schema', async () => {
   const record = new UrlModel({ original_url: 'https://example.com', short_url: 9376, unknown: 'discard' });

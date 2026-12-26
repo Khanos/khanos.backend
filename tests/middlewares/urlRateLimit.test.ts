@@ -151,8 +151,8 @@ it('rejects aggregate exhaustion without minting or incrementing an operation co
   expect(counter.consume).toHaveBeenCalledWith('safety:aggregate', runtime.urlRateLimitWindowMs);
 });
 
-it('uses only the router-appended rightmost client in explicit Heroku mode', async () => {
-  const app = appFor({ ...options, config: { ...runtime, rateLimitProxyMode: 'heroku' } });
+it.each(['heroku', 'vercel'])('uses only the router-appended rightmost client in explicit %s mode', async (mode) => {
+  const app = appFor({ ...options, config: { ...runtime, rateLimitProxyMode: mode } });
   expect(app.get('trust proxy')).toBe(1);
   expect((await request(app).get('/api/url/42').set('X-Forwarded-For', '198.51.100.1, 192.0.2.10')).status).toBe(200);
   expect(

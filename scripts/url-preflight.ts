@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import mongoose from 'mongoose';
 import { requireUrlIndexes, type IndexCollection } from '../db.ts';
-import { validateUrl } from '../api/utils/index.ts';
+import { validateUrl } from '../src/api/utils/index.ts';
 
 export interface PreflightCollection extends IndexCollection {
   find(query: Record<string, unknown>, options: Record<string, unknown>): AsyncIterable<Record<string, unknown>>;

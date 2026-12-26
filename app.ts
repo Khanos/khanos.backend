@@ -5,16 +5,16 @@ import compression from 'compression';
 import helmet from 'helmet';
 import { ROOT, type AppConfig } from './config.ts';
 import { createLogger, requestContext, type Logger } from './logger.ts';
-import createRouter from './api/routes/index.ts';
-import MainController from './api/controllers/MainController.ts';
-import errorHandler from './api/middlewares/errorHandler.ts';
-import ApiError from './api/utils/ApiError.ts';
-import { createUrlService, type UrlService } from './api/services/UrlShortenerService.ts';
-import { createBlogService, type BlogService } from './api/services/BlogService.ts';
-import { createGithubService, type GithubService } from './api/services/GithubService.ts';
-import createUrlRateLimit from './api/middlewares/urlRateLimit.ts';
+import createRouter from './src/api/routes/index.ts';
+import MainController from './src/api/controllers/MainController.ts';
+import errorHandler from './src/api/middlewares/errorHandler.ts';
+import ApiError from './src/api/utils/ApiError.ts';
+import { createUrlService, type UrlService } from './src/api/services/UrlShortenerService.ts';
+import { createBlogService, type BlogService } from './src/api/services/BlogService.ts';
+import { createGithubService, type GithubService } from './src/api/services/GithubService.ts';
+import createUrlRateLimit from './src/api/middlewares/urlRateLimit.ts';
 import { createCounter, type RateLimitCounter } from './rateLimitStore.ts';
-import createAdmission from './api/middlewares/admission.ts';
+import createAdmission from './src/api/middlewares/admission.ts';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -52,9 +52,9 @@ export function createApp({
 }: CreateAppOptions): Express {
   const app = express();
   app.disable('x-powered-by');
-  // Heroku appends the connecting peer at the right of XFF. Trust only the
-  // socket hop, never earlier entries; requires router-only dyno ingress.
-  app.set('trust proxy', config.rateLimitProxyMode === 'heroku' ? 1 : config.trustedProxyCidrs);
+  // Platform edge proxies (Heroku/Vercel) append the connecting peer at the right of XFF.
+  // Trust only the socket hop, never earlier entries.
+  app.set('trust proxy', config.rateLimitProxyMode === 'cidr' ? config.trustedProxyCidrs : 1);
   app.locals.log = log;
   app.set('views', path.join(ROOT, 'views'));
   app.set('view engine', 'ejs');

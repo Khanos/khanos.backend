@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import type { Logger } from '../../logger.ts';
+import type { Logger } from '../../../logger.ts';
 import UrlModel from '../models/UrlModel.ts';
 import ApiError from '../utils/ApiError.ts';
 import { validateUrl } from '../utils/index.ts';

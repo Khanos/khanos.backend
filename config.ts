@@ -8,7 +8,7 @@ export const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
 type Environment = 'development' | 'production' | 'test';
 type RateLimitStoreMode = 'memory' | 'redis';
-type RateLimitProxyMode = 'cidr' | 'heroku';
+type RateLimitProxyMode = 'cidr' | 'heroku' | 'vercel';
 
 export interface AppConfig {
   readonly environment: Environment;
@@ -43,7 +43,7 @@ export interface AppConfig {
 const envEnum = z.enum(['development', 'production', 'test']);
 const boolStringEnum = z.enum(['true', 'false']);
 const storeEnum = z.enum(['memory', 'redis']);
-const proxyModeEnum = z.enum(['cidr', 'heroku']);
+const proxyModeEnum = z.enum(['cidr', 'heroku', 'vercel']);
 const tokenSchema = z.string().regex(/^[\x21-\x7e]{32,256}$/);
 
 function integer(
@@ -138,8 +138,9 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
   const proxyModeParsed = proxyModeEnum.safeParse(env.RATE_LIMIT_PROXY_MODE || 'cidr');
   if (!proxyModeParsed.success) throw new Error('Invalid RATE_LIMIT_PROXY_MODE');
   const rateLimitProxyMode = proxyModeParsed.data;
-  if (rateLimitProxyMode === 'heroku' && env.TRUSTED_PROXY_CIDRS) {
-    throw new Error('Heroku proxy mode cannot use TRUSTED_PROXY_CIDRS');
+  if (rateLimitProxyMode !== 'cidr' && env.TRUSTED_PROXY_CIDRS) {
+    const label = `${rateLimitProxyMode[0].toUpperCase()}${rateLimitProxyMode.slice(1)}`;
+    throw new Error(`${label} proxy mode cannot use TRUSTED_PROXY_CIDRS`);
   }
 
   const rateLimitPrefix = env.RATE_LIMIT_PREFIX || 'khanos:backend:limits:v1';
