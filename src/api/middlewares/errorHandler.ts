@@ -27,11 +27,7 @@ const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next) => {
     message = 'Unsupported request encoding';
   }
   req.app.locals.log({ event: 'request_error', requestId: req.requestId, code, status });
-  res.status(status);
-  if (req.path === '/api' || req.path.startsWith('/api/')) {
-    return res.json({ error: message, code, requestId: req.requestId });
-  }
-  return res.render('error.ejs', { status, message });
+  return res.status(status).json({ error: message, code, requestId: req.requestId });
 };
 
 export default errorHandler;

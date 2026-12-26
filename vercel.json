@@ -1,11 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "fluid": true,
-  "functions": {
-    "app.ts": {
-      "includeFiles": "{views/**,README.md}"
-    }
-  },
   "headers": [
     {
       "source": "/blog-assets/(.*)",

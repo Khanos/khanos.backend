@@ -19,20 +19,16 @@ describe('.index', () => {
     );
   });
 
-  it('should render the HTML documentation page from README + endpoint metadata', async () => {
-    const res = await request(server).get('/');
+  it('should return service metadata and endpoint catalog as JSON at GET /', async () => {
+    const res = await request(server).get('/').set('Origin', 'https://khanos.dev');
     expect(res.statusCode).toEqual(200);
-    expect(res.headers['content-type']).toMatch(/text\/html/);
-    // Endpoint groups and paths are rendered from routes/docs.js.
-    expect(res.text).toContain('Khanos Backend API');
-    expect(res.text).toContain('GitHub');
-    expect(res.text).toContain('/api/github/getCommits/:word');
-    // README overview markdown is still rendered at the bottom.
-    expect(res.text).toContain('khanos.backend');
-    expect(res.text).not.toContain('Gemini text/image generation');
-    expect(res.text).toContain('Google Gemini API has been retired');
-    expect(res.text).toContain('method-patch');
-    expect(res.text).not.toContain('jquery.slim.min.js');
+    expect(res.headers['content-type']).toMatch(/application\/json/);
+    expect(res.headers['access-control-allow-origin']).toBe('*');
+    expect(res.body).toEqual({
+      service: 'khanos.backend',
+      version: expect.any(String),
+      endpoints: routes,
+    });
   });
 
   it.each(['/api/gemini', '/api/gemini/getFromText?prompt=test', '/api/gemini/getChatFromText/test'])(
@@ -61,16 +57,17 @@ describe('.index', () => {
   });
 });
 
-it('serves cached documentation and static assets from another working directory', async () => {
+it('serves JSON catalog and blog assets from another working directory', async () => {
   const previous = process.cwd();
   try {
     process.chdir(os.tmpdir());
     const first = await request(server).get('/');
     const second = await request(server).get('/');
     expect(first.status).toBe(200);
-    expect(second.text).toBe(first.text);
-    expect((await request(server).get('/styles/main.css')).status).toBe(200);
-    expect(first.headers['content-security-policy']).not.toContain("script-src 'self' 'unsafe-inline'");
+    expect(second.body).toEqual(first.body);
+    const asset = await request(server).get('/blog-assets/images/from-panic-to-production.jpeg');
+    expect(asset.status).toBe(200);
+    expect(asset.headers['cross-origin-resource-policy']).toBe('cross-origin');
   } finally {
     process.chdir(previous);
   }

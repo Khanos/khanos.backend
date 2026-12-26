@@ -86,11 +86,7 @@ export function createVercelApp({
         res.status(503).json({ status: 'not_ready' });
         return;
       }
-      if (req.path === '/api' || req.path.startsWith('/api/')) {
-        res.status(503).json({ error: 'Service temporarily unavailable', code: 'SERVICE_UNAVAILABLE' });
-        return;
-      }
-      res.status(503).send('Service temporarily unavailable');
+      res.status(503).json({ error: 'Service temporarily unavailable', code: 'SERVICE_UNAVAILABLE' });
     }
   });
   app.use(innerApp);

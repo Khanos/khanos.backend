@@ -1,6 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": ["app.ts", "scripts/url-index-migration.ts", "scripts/url-preflight.ts"],
-  "project": ["**/*.ts"],
-  "ignoreDependencies": ["ejs"]
+  "project": ["**/*.ts"]
 }
