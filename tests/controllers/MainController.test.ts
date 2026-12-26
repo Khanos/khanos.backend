@@ -1,6 +1,6 @@
 import os from 'node:os';
 import request from 'supertest';
-import { routes } from '../../api/routes/docs.ts';
+import { routes } from '../../src/api/routes/docs.ts';
 import { appFor, authorization, config } from '../helpers/app.ts';
 const server = appFor();
 

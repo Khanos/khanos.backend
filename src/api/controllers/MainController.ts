@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Request, Response } from 'express';
 import markdownit from 'markdown-it';
-import { ROOT } from '../../config.ts';
+import { ROOT } from '../../../config.ts';
 import { routes } from '../routes/docs.ts';
 
 const md = markdownit();

@@ -15,6 +15,6 @@
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true
   },
-  "include": ["*.ts", "api/**/*.ts", "content/**/*.ts", "scripts/**/*.ts"],
+  "include": ["*.ts", "src/**/*.ts", "content/**/*.ts", "scripts/**/*.ts"],
   "exclude": ["node_modules", "coverage", "public", "tests"]
 }

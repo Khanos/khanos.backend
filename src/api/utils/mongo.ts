@@ -1,4 +1,4 @@
-import type { Logger } from '../../logger.ts';
+import type { Logger } from '../../../logger.ts';
 import ApiError from './ApiError.ts';
 
 export async function runMongoOperation<T>(

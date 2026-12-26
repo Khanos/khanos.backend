@@ -1,7 +1,7 @@
 import { isIP } from 'node:net';
 import type { RequestHandler } from 'express';
-import type { AppConfig } from '../../config.ts';
-import { safeStoreCode, type RateLimitCounter } from '../../rateLimitStore.ts';
+import type { AppConfig } from '../../../config.ts';
+import { safeStoreCode, type RateLimitCounter } from '../../../rateLimitStore.ts';
 import { createOwnerVerifier } from './ownerAuth.ts';
 import ApiError from '../utils/ApiError.ts';
 import { normalizeIpKey } from '../utils/index.ts';
@@ -38,7 +38,7 @@ export default function createUrlRateLimit({
     };
     try {
       const clientIp = req.ip as string;
-      if (!isIP(clientIp) || (config.rateLimitProxyMode === 'heroku' && !req.get('X-Forwarded-For'))) {
+      if (!isIP(clientIp) || (config.rateLimitProxyMode !== 'cidr' && !req.get('X-Forwarded-For'))) {
         throw new Error('Client identity unavailable');
       }
       const identity = authenticated ? 'owner-principal' : normalizeIpKey(clientIp);

@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import request from 'supertest';
-import errorHandler from '../../api/middlewares/errorHandler.ts';
-import MainController from '../../api/controllers/MainController.ts';
+import errorHandler from '../../src/api/middlewares/errorHandler.ts';
+import MainController from '../../src/api/controllers/MainController.ts';
 import { appFor, authorization, config } from '../helpers/app.ts';
 
 it('returns malformed JSON as safe 400 JSON through the real app', async () => {

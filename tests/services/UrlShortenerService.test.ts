@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { createUrlService } from '../../api/services/UrlShortenerService.ts';
+import { createUrlService } from '../../src/api/services/UrlShortenerService.ts';
 
 const record = { _id: 'record', original_url: 'https://example.com', short_url: 123, creation_date: new Date() };
 let model;

@@ -1,7 +1,7 @@
 export default {
   testEnvironment: 'node',
   testMatch: ['**/tests/**/*.test.ts'],
-  collectCoverageFrom: ['**/api/**/*.ts'],
+  collectCoverageFrom: ['**/src/api/**/*.ts'],
   extensionsToTreatAsEsm: ['.ts'],
   moduleFileExtensions: ['ts', 'js', 'json'],
   transform: {
