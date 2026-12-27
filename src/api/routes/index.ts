@@ -14,6 +14,7 @@ export interface RouterDependencies {
   urlService: UrlService;
   ownerToken: string;
   blogService: BlogService;
+  githubAllowedOrigins: readonly string[];
 }
 
 /** Actual route composition; dependencies are plain services, with no import side effects. */
@@ -22,16 +23,18 @@ export default function createRouter({
   urlService,
   ownerToken,
   blogService,
+  githubAllowedOrigins,
 }: RouterDependencies): Router {
   const router = Router();
   const publicCors = cors({ methods: ['GET', 'HEAD'] });
+  const githubCors = cors({ methods: ['GET', 'HEAD'], origin: [...githubAllowedOrigins] });
   const github = createGithubController(githubService);
   const urls = createUrlController(urlService);
   const blog = createBlogController(blogService);
   const authorize = ownerAuth(ownerToken);
   router.get('/', publicCors, MainController.index);
-  router.get('/github/getCommits/:word', publicCors, github.getCommits);
-  router.get('/github/getCommitsByRepoAndOwner/:owner/:repo', publicCors, github.getCommitsByRepoAndOwner);
+  router.get('/github/getCommits/:word', githubCors, github.getCommits);
+  router.get('/github/getCommitsByRepoAndOwner/:owner/:repo', githubCors, github.getCommitsByRepoAndOwner);
   router.use('/url', (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     res.vary('Authorization');

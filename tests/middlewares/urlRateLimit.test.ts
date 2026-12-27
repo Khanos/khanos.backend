@@ -184,3 +184,20 @@ it.each([undefined, '198.51.100.1, invalid-peer'])(
     expect((await request(app).get('/health/live')).status).toBe(200);
   },
 );
+it('enforces a dedicated tighter per-IP budget on /api/github/* independently of other API routes', async () => {
+  const githubService = {
+    getCommitsByWord: jest.fn().mockResolvedValue({ items: [], total_count: 0, incomplete_results: false }),
+    getCommitsByRepoAndOwner: jest.fn().mockResolvedValue([]),
+  };
+  const app = appFor({
+    ...options,
+    githubService,
+    config: { ...runtime, rateLimitMax: 5, githubRateLimitMax: 1, githubRateLimitWindowMs: 60000 },
+  });
+  expect((await request(app).get('/api/github/getCommits/cheese')).status).toBe(200);
+  const limited = await request(app).get('/api/github/getCommits/refactor');
+  expect(limited.status).toBe(429);
+  expect(limited.headers['cache-control']).toBe('no-store');
+  expect(limited.headers['retry-after']).toBe('60');
+  expect((await request(app).get('/api/')).status).toBe(200);
+});

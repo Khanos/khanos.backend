@@ -14,6 +14,7 @@ beforeEach(() => {
 it('uses the actual search route and preserves the search object', async () => {
   const result = await request(app).get('/api/github/getCommits/hello%20world?page=2&per_page=10');
   expect(result.status).toBe(200);
+  expect(result.headers['cache-control']).toBe('public, max-age=60, s-maxage=120, stale-while-revalidate=300');
   expect(result.body).toEqual({ items: [], total_count: 0, incomplete_results: false });
   expect(service.getCommitsByWord).toHaveBeenCalledWith(
     'hello world',
@@ -41,4 +42,11 @@ it('masks unexpected provider exceptions', async () => {
   expect(response.status).toBe(500);
   expect(response.body.error).toBe('Internal server error');
   expect(response.text).not.toContain('synthetic-private-error');
+});
+it('restricts CORS on GitHub routes to configured allowed origins', async () => {
+  const allowed = await request(app).get('/api/github/getCommits/cheese').set('Origin', 'https://www.epilef.app');
+  expect(allowed.status).toBe(200);
+  expect(allowed.headers['access-control-allow-origin']).toBe('https://www.epilef.app');
+  const blocked = await request(app).get('/api/github/getCommits/cheese').set('Origin', 'https://evil.example');
+  expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
 });

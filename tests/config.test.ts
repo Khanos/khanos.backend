@@ -136,3 +136,41 @@ it('optionally enables admission with an independent, valid secret without discl
     expect(() => parseConfig({ ...base, RATE_LIMIT_SECRET: value })).toThrow('Invalid RATE_LIMIT_SECRET');
   }
 });
+it('optionally configures GITHUB_TOKEN, GITHUB_CACHE_TTL_MS, rate limits and allowed origins', () => {
+  expect(parseConfig(base).githubToken).toBeUndefined();
+  expect(parseConfig(base).githubCacheTtlMs).toBe(120000);
+  expect(parseConfig(base).githubRateLimitWindowMs).toBe(60000);
+  expect(parseConfig(base).githubRateLimitMax).toBe(10);
+  expect(parseConfig(base).githubAllowedOrigins).toContain('http://localhost:4321');
+  expect(parseConfig({ ...base, NODE_ENV: 'production' }).githubAllowedOrigins).toEqual([
+    'https://www.epilef.app',
+    'https://epilef.app',
+  ]);
+  expect(
+    parseConfig({
+      ...base,
+      GITHUB_TOKEN: 'ghp_synthetic_token_123456',
+      GITHUB_CACHE_TTL_MS: '0',
+      GITHUB_RATE_LIMIT_MAX: '5',
+      GITHUB_RATE_LIMIT_WINDOW_MS: '30000',
+      GITHUB_ALLOWED_ORIGINS: 'https://www.epilef.app, https://preview.epilef.app',
+    }),
+  ).toMatchObject({
+    githubToken: 'ghp_synthetic_token_123456',
+    githubCacheTtlMs: 0,
+    githubRateLimitMax: 5,
+    githubRateLimitWindowMs: 30000,
+    githubAllowedOrigins: ['https://www.epilef.app', 'https://preview.epilef.app'],
+  });
+  expect(() => parseConfig({ ...base, GITHUB_TOKEN: 'short' })).toThrow('Invalid GITHUB_TOKEN');
+  expect(() => parseConfig({ ...base, GITHUB_TOKEN: 'has space token 1234' })).toThrow('Invalid GITHUB_TOKEN');
+  expect(() => parseConfig({ ...base, GITHUB_CACHE_TTL_MS: '3600001' })).toThrow('Invalid GITHUB_CACHE_TTL_MS');
+  for (const origins of [
+    'not-a-url',
+    'ftp://example.com',
+    'https://www.epilef.app/',
+    'https://user:pass@www.epilef.app',
+  ]) {
+    expect(() => parseConfig({ ...base, GITHUB_ALLOWED_ORIGINS: origins })).toThrow('Invalid GITHUB_ALLOWED_ORIGINS');
+  }
+});
