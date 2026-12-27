@@ -6,9 +6,13 @@ on:
     branches: ['main', 'master']
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +26,8 @@ jobs:
           node -e "if (process.versions.node.split('.')[0] !== '24') process.exit(1)"
           test "$(npm --version | cut -d. -f1)" = 11
       - run: npm ci --no-audit --no-fund
+      - name: Security audit
+        run: npm audit --audit-level=moderate
       - name: Install disposable MongoDB test binary
         run: |
           curl --fail --location --retry 2 https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-ubuntu2204-8.0.16.tgz --output "$RUNNER_TEMP/mongodb.tgz"
