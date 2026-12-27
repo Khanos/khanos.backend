@@ -6,7 +6,7 @@ import { createOwnerVerifier } from './ownerAuth.ts';
 import ApiError from '../utils/ApiError.ts';
 import { normalizeIpKey } from '../utils/index.ts';
 
-type RateLimitBucket = 'anonymous' | 'relay' | 'owner' | 'api';
+type RateLimitBucket = 'anonymous' | 'relay' | 'owner' | 'github' | 'api';
 
 /** Quota classification never trusts a credential's presence or caller-supplied IP headers. */
 export default function createUrlRateLimit({
@@ -21,15 +21,34 @@ export default function createUrlRateLimit({
   return async (req, res, next) => {
     const path = req.path.toLowerCase().replace(/\/+$/, '');
     const isUrl = path === '/api/url' || path.startsWith('/api/url/');
+    const isGithub = path === '/api/github' || path.startsWith('/api/github/');
     if (isUrl) {
       res.setHeader('Cache-Control', 'no-store');
       res.vary('Authorization');
     }
     const authenticated = isUrl && verify(req.get('Authorization'));
     const lookup = (req.method === 'GET' || req.method === 'HEAD') && /^\/api\/url\/[^/]+$/.test(path);
-    const bucket: RateLimitBucket = authenticated ? (lookup ? 'relay' : 'owner') : isUrl ? 'anonymous' : 'api';
-    const maximum = bucket === 'api' ? config.rateLimitMax : config.urlRateLimitMax[bucket];
-    const windowMs = bucket === 'api' ? config.rateLimitWindowMs : config.urlRateLimitWindowMs;
+    const bucket: RateLimitBucket = authenticated
+      ? lookup
+        ? 'relay'
+        : 'owner'
+      : isUrl
+        ? 'anonymous'
+        : isGithub
+          ? 'github'
+          : 'api';
+    const maximum =
+      bucket === 'api'
+        ? config.rateLimitMax
+        : bucket === 'github'
+          ? config.githubRateLimitMax
+          : config.urlRateLimitMax[bucket];
+    const windowMs =
+      bucket === 'api'
+        ? config.rateLimitWindowMs
+        : bucket === 'github'
+          ? config.githubRateLimitWindowMs
+          : config.urlRateLimitWindowMs;
     const reject = (operation: string, resetMs: number) => {
       req.app.locals.log({ event: 'rate_limit', operation, outcome: 'limited' });
       res.setHeader('Cache-Control', 'no-store');

@@ -23,6 +23,38 @@ it('encodes public phrase search and does not permit query parameter injection',
   expect(options.redirect).toBe('error');
   expect(options.signal).toBeInstanceOf(AbortSignal);
   expect(options.headers.Accept).toBe('application/vnd.github+json');
+  expect(options.headers['User-Agent']).toBe('khanos-backend');
+  expect(options.headers.Authorization).toBeUndefined();
+});
+it('sends bearer auth when a GitHub token is configured and caches responses within TTL', async () => {
+  const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1000);
+  try {
+    const cachedService = createGithubService({
+      baseUrl: 'https://api.github.com/',
+      timeoutMs: 1000,
+      token: 'ghp_synthetic_test_token_123456',
+      cacheTtlMs: 5000,
+      maxCacheEntries: 1,
+      fetchImpl,
+      log,
+    });
+    expect(await cachedService.getCommitsByWord('refactor', paging)).toEqual(search);
+    expect(await cachedService.getCommitsByWord('refactor', paging)).toEqual(search);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl.mock.calls[0][1].headers.Authorization).toBe('Bearer ghp_synthetic_test_token_123456');
+
+    // Expire cache entry and verify re-fetch.
+    nowSpy.mockReturnValue(7000);
+    expect(await cachedService.getCommitsByWord('refactor', paging)).toEqual(search);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+
+    // Exceed maxCacheEntries to verify oldest-entry eviction.
+    expect(await cachedService.getCommitsByWord('cheese', paging)).toEqual(search);
+    expect(await cachedService.getCommitsByWord('refactor', paging)).toEqual(search);
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
+  } finally {
+    nowSpy.mockRestore();
+  }
 });
 it('validates owner and repository and explicitly paginates', async () => {
   fetchImpl.mockResolvedValue(ok([]));

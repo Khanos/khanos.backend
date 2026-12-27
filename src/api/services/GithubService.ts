@@ -30,17 +30,27 @@ function invalid(): never {
   throw new ApiError(400, 'INVALID_GITHUB_INPUT', 'Invalid GitHub parameter');
 }
 
+const MAX_CACHE_ENTRIES = 100;
+
 export function createGithubService({
   baseUrl,
   timeoutMs,
+  token,
+  cacheTtlMs = 0,
+  maxCacheEntries = MAX_CACHE_ENTRIES,
   fetchImpl = fetch as unknown as FetchLike,
   log = () => {},
 }: {
   baseUrl: string;
   timeoutMs: number;
+  token?: string;
+  cacheTtlMs?: number;
+  maxCacheEntries?: number;
   fetchImpl?: FetchLike;
   log?: Logger;
 }): GithubService {
+  const cache = new Map<string, { value: unknown; expiresAt: number }>();
+
   async function read(
     path: string,
     query: Record<string, string | number>,
@@ -49,6 +59,12 @@ export function createGithubService({
   ): Promise<unknown> {
     const url = new URL(path, baseUrl);
     for (const [key, value] of Object.entries(query)) url.searchParams.set(key, String(value));
+    const cacheKey = url.href;
+    if (cacheTtlMs > 0) {
+      const cached = cache.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) return cached.value;
+      if (cached) cache.delete(cacheKey);
+    }
     // One total deadline includes retries and response-body decoding.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -62,10 +78,16 @@ export function createGithubService({
       for (let attempt = 0; ; attempt++) {
         let response;
         try {
+          const headers: Record<string, string> = {
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'User-Agent': 'khanos-backend',
+          };
+          if (token) headers.Authorization = `Bearer ${token}`;
           response = await fetchImpl(url.href, {
             signal: controller.signal,
             redirect: 'error',
-            headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+            headers,
           });
         } catch {
           if (controller.signal.aborted)
@@ -101,6 +123,12 @@ export function createGithubService({
           outcome: 'ok',
           durationMs: Math.round(performance.now() - started),
         });
+        if (cacheTtlMs > 0) {
+          if (cache.size >= maxCacheEntries) {
+            cache.delete(cache.keys().next().value as string);
+          }
+          cache.set(cacheKey, { value: result, expiresAt: Date.now() + cacheTtlMs });
+        }
         return result;
       }
     } catch (error) {

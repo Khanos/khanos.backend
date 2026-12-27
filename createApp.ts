@@ -110,10 +110,18 @@ export function createApp({
     '/api',
     createRouter({
       ownerToken: config.ownerToken,
+      githubAllowedOrigins: config.githubAllowedOrigins,
       blogService: blogService || createBlogService({ log }),
       urlService: urlService || createUrlService({ log }),
       githubService:
-        githubService || createGithubService({ baseUrl: config.githubBase, timeoutMs: config.githubTimeoutMs, log }),
+        githubService ||
+        createGithubService({
+          baseUrl: config.githubBase,
+          timeoutMs: config.githubTimeoutMs,
+          token: config.githubToken,
+          cacheTtlMs: config.githubCacheTtlMs,
+          log,
+        }),
     }),
   );
   app.get('/', cors({ methods: ['GET', 'HEAD'] }), MainController.root);

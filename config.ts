@@ -37,6 +37,11 @@ export interface AppConfig {
   readonly rateLimitProxyMode: RateLimitProxyMode;
   readonly githubBase: string;
   readonly githubTimeoutMs: number;
+  readonly githubToken: string | undefined;
+  readonly githubCacheTtlMs: number;
+  readonly githubRateLimitWindowMs: number;
+  readonly githubRateLimitMax: number;
+  readonly githubAllowedOrigins: readonly string[];
   readonly shutdownTimeoutMs: number;
 }
 
@@ -85,6 +90,42 @@ function trustedProxies(value = ''): readonly string[] | false {
 }
 
 // Pure parsing: tests never read a local .env or inherit database credentials.
+const DEFAULT_PROD_GITHUB_ORIGINS = ['https://www.epilef.app', 'https://epilef.app'] as const;
+const DEFAULT_DEV_GITHUB_ORIGINS = [
+  ...DEFAULT_PROD_GITHUB_ORIGINS,
+  'http://localhost:4321',
+  'http://127.0.0.1:4321',
+] as const;
+
+function allowedOrigins(value: string | undefined, environment: Environment): readonly string[] {
+  if (!value?.trim()) {
+    return Object.freeze(
+      environment === 'production' ? [...DEFAULT_PROD_GITHUB_ORIGINS] : [...DEFAULT_DEV_GITHUB_ORIGINS],
+    );
+  }
+  const origins = value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  for (const entry of origins) {
+    let parsed: URL;
+    try {
+      parsed = new URL(entry);
+    } catch {
+      throw new Error('Invalid GITHUB_ALLOWED_ORIGINS');
+    }
+    if (
+      !['http:', 'https:'].includes(parsed.protocol) ||
+      parsed.origin !== entry ||
+      parsed.username ||
+      parsed.password
+    ) {
+      throw new Error('Invalid GITHUB_ALLOWED_ORIGINS');
+    }
+  }
+  return Object.freeze(origins);
+}
+
 export function parseConfig(env: Record<string, string | undefined>): AppConfig {
   const rawEnvironment = env.NODE_ENV || env.ENV || 'development';
   const envParsed = envEnum.safeParse(rawEnvironment);
@@ -185,6 +226,11 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     throw new Error('Invalid GitHub base URL');
   }
 
+  const githubToken = env.GITHUB_TOKEN?.trim() || undefined;
+  if (githubToken !== undefined && !/^[\x21-\x7e]{10,512}$/.test(githubToken)) {
+    throw new Error('Invalid GITHUB_TOKEN');
+  }
+
   return Object.freeze({
     environment,
     test,
@@ -213,6 +259,11 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     rateLimitProxyMode,
     githubBase: githubBase.href,
     githubTimeoutMs: integer(env, 'GITHUB_TIMEOUT_MS', 5000, 1, 30000),
+    githubToken,
+    githubCacheTtlMs: integer(env, 'GITHUB_CACHE_TTL_MS', 120000, 0, 3600000),
+    githubRateLimitWindowMs: integer(env, 'GITHUB_RATE_LIMIT_WINDOW_MS', 60000, 1, 3600000),
+    githubRateLimitMax: integer(env, 'GITHUB_RATE_LIMIT_MAX', 10, 1, 1000),
+    githubAllowedOrigins: allowedOrigins(env.GITHUB_ALLOWED_ORIGINS, environment),
     shutdownTimeoutMs: integer(env, 'SHUTDOWN_TIMEOUT_MS', 10000, 1, 30000),
   });
 }
