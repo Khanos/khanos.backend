@@ -59,7 +59,8 @@
     "typescript": "^7.1.2"
   },
   "overrides": {
-    "glob": "^15.0.15"
+    "glob": "^15.0.15",
+    "minimatch": "^11.0.8"
   },
   "engines": {
     "node": "24.x",
