@@ -105,9 +105,10 @@ Only this authenticated server can assert `clientIp` in the strict 1 KiB JSON
 body alongside `kind` and `environment` (production or preview). The frontend uses Vercel's overwritten x-real-ip, validates
 IPv4/IPv6, and ignores Host/XFF/Forwarded. Backend forwarding headers do not set
 frontend identities. IPv6 /56 grouping and pre-store SHA256 hashing protect keys.
-The server owns four fixed independent policies: aggregate 5000/minute (constant
-owner emergency key), owner 120/minute per IP, failure 20/10 minutes per IP, and
-resolver 60/minute per IP. Invalid kinds, IPs or extra fields return 400; budgets,
+The server owns five independent policies: aggregate 5000/minute (constant
+owner emergency key), owner 120/minute per IP, failure 20/10 minutes per IP,
+resolver 60/minute per IP and upload authorizations across the owner account
+(default 30/hour, controlled by `UPLOAD_MAX_PER_HOUR`). Invalid kinds, IPs or extra fields return 400; budgets,
 windows and key names cannot be supplied by callers. Success is empty 204,
 exhaustion is 429 with bounded Retry-After, and counter failure is safe 503.
 All responses are no-store and vary on Authorization.
@@ -120,13 +121,12 @@ Every admission call still pays the backend emergency ceiling; verified admissio
 bypasses only the unrelated 50/5-minute API budget, which would pool Vercel egress
 IP addresses. Invalid admission bearers use the ordinary API budget. Owner
 requests make two admission calls, failed owner authentication a third, and
-resolvers one; allowed operations then consume their existing backend quota.
+valid upload requests a third and resolvers one. Allowed operations then consume their existing backend quota.
 Extra HTTPS/Redis work adds latency/load and may exhaust backend emergency
 capacity before the frontend owner ceiling. Health exemptions stay unchanged.
 
 This additive endpoint lets the frontend keep its current Vercel plan and use
-the existing Heroku Redis instead of requiring four Vercel Firewall SDK rules.
-No Redis credentials leave Heroku. Deploy this backend first with the matching
+the shared Redis counter store. Only the backend needs Redis credentials. Deploy this backend first with the matching
 secret; verify health and a synthetic authenticated 204 before deploying the
 frontend Preview, then prove real HTTPS identities, shared buckets, 429 and
 bounded 503/recovery. Older frontend versions remain compatible. Backend

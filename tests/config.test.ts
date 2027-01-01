@@ -114,6 +114,9 @@ it.each([
   { PORT: '70000' },
   { RATE_LIMIT_WINDOW_MS: '0' },
   { RATE_LIMIT_MAX: 'NaN' },
+  { GITHUB_MAX_CONCURRENT: '0' },
+  { GITHUB_REPO_MAX_PER_HOUR: '61' },
+  { GITHUB_SEARCH_MAX_PER_MINUTE: '11' },
   { GITHUB_TIMEOUT_MS: '30001' },
   { SHUTDOWN_TIMEOUT_MS: '-1' },
   { GITHUB_API_URL: 'http://example.com/' },
@@ -137,6 +140,7 @@ it('optionally enables admission with an independent, valid secret without discl
   }
 });
 it('optionally configures GITHUB_TOKEN, GITHUB_CACHE_TTL_MS, rate limits and allowed origins', () => {
+  expect(parseConfig(base).githubSearchMaxPerMinute).toBe(8);
   expect(parseConfig(base).githubToken).toBeUndefined();
   expect(parseConfig(base).githubCacheTtlMs).toBe(120000);
   expect(parseConfig(base).githubRateLimitWindowMs).toBe(60000);
@@ -157,6 +161,9 @@ it('optionally configures GITHUB_TOKEN, GITHUB_CACHE_TTL_MS, rate limits and all
     }),
   ).toMatchObject({
     githubToken: 'ghp_synthetic_token_123456',
+    githubSearchMaxPerMinute: 24,
+    githubMaxConcurrent: 4,
+    githubRepoMaxPerHour: 45,
     githubCacheTtlMs: 0,
     githubRateLimitMax: 5,
     githubRateLimitWindowMs: 30000,
@@ -173,4 +180,14 @@ it('optionally configures GITHUB_TOKEN, GITHUB_CACHE_TTL_MS, rate limits and all
   ]) {
     expect(() => parseConfig({ ...base, GITHUB_ALLOWED_ORIGINS: origins })).toThrow('Invalid GITHUB_ALLOWED_ORIGINS');
   }
+});
+
+it('isolates Vercel preview counters and bounds resource settings', () => {
+  const preview = parseConfig({ ...base, VERCEL_ENV: 'preview' });
+  expect(preview.rateLimitPrefix).toBe(parseConfig(base).rateLimitPrefix + ':preview');
+  expect(preview.uploadMax).toBe(30);
+  expect(preview.mongoPoolSize).toBe(10);
+  expect(() => parseConfig({ ...base, UPLOAD_MAX_PER_HOUR: '-1' })).toThrow();
+  expect(() => parseConfig({ ...base, MONGO_POOL_SIZE: '0' })).toThrow();
+  expect(() => parseConfig({ ...base, GITHUB_TOKEN: token })).toThrow();
 });

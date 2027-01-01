@@ -201,3 +201,23 @@ it('enforces a dedicated tighter per-IP budget on /api/github/* independently of
   expect(limited.headers['retry-after']).toBe('60');
   expect((await request(app).get('/api/')).status).toBe(200);
 });
+
+it('separates verified blog management from public traffic and rejects before database work', async () => {
+  const listAdmin = jest.fn().mockResolvedValue({ data: [] });
+  const app = appFor({ ...options, config: { ...runtime, blogOwnerMax: 1 }, blogService: { listAdmin } });
+  expect((await request(app).get('/api/blog/admin')).status).toBe(401);
+  const read = () => request(app).get('/api/blog/admin').set('Authorization', authorization);
+  expect((await read()).status).toBe(200);
+  expect((await read()).status).toBe(429);
+  expect(listAdmin).toHaveBeenCalledTimes(1);
+  expect((await request(app).get('/api/url').set('Authorization', authorization)).status).toBe(200);
+});
+
+it('charges authenticated blog writes before parsing and mutation', async () => {
+  const create = jest.fn();
+  const app = appFor({ ...options, config: { ...runtime, blogOwnerMax: 1 }, blogService: { create } });
+  const write = () => request(app).post('/api/blog').set('Authorization', authorization).type('json').send('{');
+  expect((await write()).status).toBe(400);
+  expect((await write()).status).toBe(429);
+  expect(create).not.toHaveBeenCalled();
+});
