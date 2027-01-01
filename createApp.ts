@@ -86,6 +86,16 @@ export function createApp({
     const ready = isReady();
     res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not_ready' });
   });
+  // Allowed browser clients need the admission response even when the router never runs.
+  const githubCors = cors({
+    methods: ['GET', 'HEAD'],
+    origin: [...config.githubAllowedOrigins],
+    exposedHeaders: ['Retry-After'],
+  });
+  app.use('/api/github', (req, res, next) => {
+    if (req.method === 'GET' || req.method === 'HEAD') return githubCors(req, res, next);
+    next();
+  });
   const counter = rateLimitCounter || createCounter(config);
   if (!config.test) app.use(createUrlRateLimit({ config, counter }));
   // Authenticate before parsing; the dedicated credential cannot perform owner operations.
@@ -110,7 +120,6 @@ export function createApp({
     '/api',
     createRouter({
       ownerToken: config.ownerToken,
-      githubAllowedOrigins: config.githubAllowedOrigins,
       blogService: blogService || createBlogService({ log }),
       urlService: urlService || createUrlService({ log }),
       githubService:
@@ -119,6 +128,10 @@ export function createApp({
           baseUrl: config.githubBase,
           timeoutMs: config.githubTimeoutMs,
           token: config.githubToken,
+          counter,
+          searchMaxPerMinute: config.githubSearchMaxPerMinute,
+          repoMaxPerHour: config.githubRepoMaxPerHour,
+          maxConcurrent: config.githubMaxConcurrent,
           cacheTtlMs: config.githubCacheTtlMs,
           log,
         }),

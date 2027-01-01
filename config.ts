@@ -16,6 +16,9 @@ export interface AppConfig {
   readonly databaseName: string | undefined;
   readonly connectionUrl: string | undefined;
   readonly ownerToken: string;
+  readonly blogOwnerMax: number;
+  readonly uploadMax: number;
+  readonly mongoPoolSize: number;
   readonly admissionToken: string | undefined;
   readonly bindHost: string;
   readonly port: number;
@@ -38,6 +41,9 @@ export interface AppConfig {
   readonly githubBase: string;
   readonly githubTimeoutMs: number;
   readonly githubToken: string | undefined;
+  readonly githubSearchMaxPerMinute: number;
+  readonly githubRepoMaxPerHour: number;
+  readonly githubMaxConcurrent: number;
   readonly githubCacheTtlMs: number;
   readonly githubRateLimitWindowMs: number;
   readonly githubRateLimitMax: number;
@@ -227,6 +233,9 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
   }
 
   const githubToken = env.GITHUB_TOKEN?.trim() || undefined;
+  if (githubToken && (githubToken === env.OWNER_API_TOKEN || githubToken === env.RATE_LIMIT_SECRET)) {
+    throw new Error('Invalid GITHUB_TOKEN');
+  }
   if (githubToken !== undefined && !/^[\x21-\x7e]{10,512}$/.test(githubToken)) {
     throw new Error('Invalid GITHUB_TOKEN');
   }
@@ -238,6 +247,9 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     connectionUrl: env.CONNECTION_URL,
     ownerToken: ownerTokenParsed.data,
     admissionToken: env.RATE_LIMIT_SECRET,
+    blogOwnerMax: integer(env, 'BLOG_OWNER_MAX', 60, 1, 10000),
+    uploadMax: integer(env, 'UPLOAD_MAX_PER_HOUR', 30, 0, 1000),
+    mongoPoolSize: integer(env, 'MONGO_POOL_SIZE', 10, 1, 100),
     // Preserve the former wildcard bind unless an explicit bind address is supplied.
     bindHost,
     port: integer(env, 'PORT', test ? 0 : 3000, test ? 0 : 1, 65535),
@@ -246,7 +258,7 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     rateLimitStore,
     redisUrl,
     redisTlsRejectUnauthorized: env.REDIS_TLS_REJECT_UNAUTHORIZED !== 'false',
-    rateLimitPrefix,
+    rateLimitPrefix: env.VERCEL_ENV === 'preview' ? rateLimitPrefix + ':preview' : rateLimitPrefix,
     rateLimitStoreTimeoutMs: integer(env, 'RATE_LIMIT_STORE_TIMEOUT_MS', 1000, 1, 5000),
     rateLimitSafetyMax: integer(env, 'RATE_LIMIT_SAFETY_MAX', 5000, 1, 100000),
     urlRateLimitWindowMs: integer(env, 'URL_RATE_LIMIT_WINDOW_MS', 60000, 1, 3600000),
@@ -260,6 +272,15 @@ export function parseConfig(env: Record<string, string | undefined>): AppConfig 
     githubBase: githubBase.href,
     githubTimeoutMs: integer(env, 'GITHUB_TIMEOUT_MS', 5000, 1, 30000),
     githubToken,
+    githubSearchMaxPerMinute: integer(
+      env,
+      'GITHUB_SEARCH_MAX_PER_MINUTE',
+      githubToken ? 24 : 8,
+      0,
+      githubToken ? 30 : 10,
+    ),
+    githubRepoMaxPerHour: integer(env, 'GITHUB_REPO_MAX_PER_HOUR', 45, 0, 60),
+    githubMaxConcurrent: integer(env, 'GITHUB_MAX_CONCURRENT', 4, 1, 32),
     githubCacheTtlMs: integer(env, 'GITHUB_CACHE_TTL_MS', 120000, 0, 3600000),
     githubRateLimitWindowMs: integer(env, 'GITHUB_RATE_LIMIT_WINDOW_MS', 60000, 1, 3600000),
     githubRateLimitMax: integer(env, 'GITHUB_RATE_LIMIT_MAX', 10, 1, 1000),

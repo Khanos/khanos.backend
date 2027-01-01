@@ -81,3 +81,17 @@ it('does not abort dependencySignal after a normal completed response', async ()
   expect(response.status).toBe(200);
   expect(capturedSignal.aborted).toBe(false);
 });
+
+it('records database latency without recording private error details', async () => {
+  const { runMongoOperation } = await import('../src/api/utils/mongo.ts');
+  const log = jest.fn();
+  await runMongoOperation(log, 'blog_lookup', async () => 'private-title');
+  await expect(
+    runMongoOperation(log, 'blog_lookup', async () => {
+      throw new Error('private-detail');
+    }),
+  ).rejects.toMatchObject({ status: 503 });
+  expect(log.mock.calls.map(([record]) => record.outcome)).toEqual(['ok', 'failed']);
+  for (const [record] of log.mock.calls) expect(record.durationMs).toBeGreaterThanOrEqual(0);
+  expect(JSON.stringify(log.mock.calls)).not.toContain('private');
+});

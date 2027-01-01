@@ -170,3 +170,12 @@ it('shares concurrent admission, expiry and outages across real Redis clients on
     await fixture.stop();
   }
 });
+
+it('shares a finite upload budget across owner IPs and isolates preview', async () => {
+  const app = appFor({ config: { ...runtime, uploadMax: 1 } });
+  expect((await consume(app, body('upload'))).status).toBe(204);
+  const blocked = await consume(app, body('upload', '2001:db8::1'));
+  expect(blocked.status).toBe(429);
+  expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
+  expect((await consume(app, { ...body('upload'), environment: 'preview' })).status).toBe(204);
+});

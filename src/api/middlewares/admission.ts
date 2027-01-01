@@ -8,7 +8,7 @@ import { createOwnerVerifier } from './ownerAuth.ts';
 import ApiError from '../utils/ApiError.ts';
 import { normalizeIpKey } from '../utils/index.ts';
 
-type AdmissionKind = 'aggregate' | 'owner' | 'failure' | 'resolver';
+type AdmissionKind = 'aggregate' | 'owner' | 'failure' | 'resolver' | 'upload';
 
 // Fixed server-owned policy: clients cannot choose a threshold, window or Redis key.
 const policies = new Map<AdmissionKind, { max: number; windowMs: number }>([
@@ -21,7 +21,7 @@ const policies = new Map<AdmissionKind, { max: number; windowMs: number }>([
 const admissionBodySchema = z
   .object({
     environment: z.enum(['production', 'preview']),
-    kind: z.enum(['aggregate', 'owner', 'failure', 'resolver']),
+    kind: z.enum(['aggregate', 'owner', 'failure', 'resolver', 'upload']),
     clientIp: z.string().refine((value) => isIP(value) !== 0),
   })
   .strict();
@@ -51,8 +51,14 @@ export default function createAdmission({
       return next(new ApiError(400, 'INVALID_REQUEST', 'Invalid admission request'));
     }
     const body = parsed.data;
-    const { max, windowMs } = policies.get(body.kind)!;
-    const identity = body.kind === 'aggregate' ? 'owner-emergency' : normalizeIpKey(body.clientIp);
+    const { max, windowMs } =
+      body.kind === 'upload' ? { max: config.uploadMax, windowMs: 3600000 } : policies.get(body.kind)!;
+    const identity =
+      body.kind === 'aggregate'
+        ? 'owner-emergency'
+        : body.kind === 'upload'
+          ? 'owner-upload'
+          : normalizeIpKey(body.clientIp);
     // Hash before passing identities even to injected/memory stores. Redis also
     // hashes the complete namespaced key using the existing atomic adapter.
     const key = `frontend:${body.environment}:${body.kind}:${createHash('sha256').update(identity).digest('hex')}`;

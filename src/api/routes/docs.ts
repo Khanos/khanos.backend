@@ -12,7 +12,7 @@ const notFound = { status: 404, description: 'URL not found.' };
 const githubErrors = [
   { status: 404, description: 'GitHub resource not found.' },
   { status: 502, description: 'GitHub network, HTTP or response-contract failure.' },
-  { status: 503, description: 'GitHub denied access or rate limited the request.' },
+  { status: 503, description: 'Upstream denied access, quota exhausted or service temporarily unavailable.' },
   { status: 504, description: 'GitHub deadline exceeded or request cancelled.' },
 ];
 const codeParam = {
@@ -40,7 +40,7 @@ export const routes = [
         path: '/api/admission',
         summary: 'Trusted frontend rate-limit admission',
         description:
-          'Server-only RATE_LIMIT_SECRET bearer required, distinct from OWNER_API_TOKEN. Fixed aggregate, owner, failure and resolver policies share the existing counter store. Never accepts visitor forwarding headers as identity. See docs/url-security.md.',
+          'Server-only RATE_LIMIT_SECRET bearer required, distinct from OWNER_API_TOKEN. Fixed aggregate, owner, failure, upload and resolver policies share the existing counter store. Never accepts visitor forwarding headers as identity. See docs/url-security.md.',
         params: [
           {
             name: 'environment (body)',
@@ -52,7 +52,7 @@ export const routes = [
             name: 'kind (body)',
             type: 'string',
             required: true,
-            description: 'aggregate, owner, failure or resolver.',
+            description: 'aggregate, owner, failure, upload or resolver.',
           },
           {
             name: 'clientIp (body)',
@@ -120,7 +120,7 @@ export const routes = [
         path: '/api/github/getCommits/:word',
         summary: 'Search public commit messages',
         description:
-          'Public GitHub commit-message phrase search. The trimmed input is quoted; quotes, backslashes and control characters are rejected. No owner/repo restriction, credentials or cache.',
+          'Public GitHub commit-message phrase search. The trimmed input is quoted; quotes, backslashes and control characters are rejected. Public results only. Optional server token, bounded cache and upstream budgets. Search starts within the first 1000 results.',
         params: [
           { name: 'word', type: 'string', required: true, description: 'Message phrase, 1-200 characters.' },
           ...githubPagination,

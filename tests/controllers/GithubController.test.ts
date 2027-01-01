@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 import request from 'supertest';
-import { appFor } from '../helpers/app.ts';
+import { appFor, config } from '../helpers/app.ts';
 
 let service;
 let app;
@@ -49,4 +49,17 @@ it('restricts CORS on GitHub routes to configured allowed origins', async () => 
   expect(allowed.headers['access-control-allow-origin']).toBe('https://www.epilef.app');
   const blocked = await request(app).get('/api/github/getCommits/cheese').set('Origin', 'https://evil.example');
   expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
+});
+
+it('exposes early admission failures and retry timing only to permitted browser origins', async () => {
+  const limitedApp = appFor({ config: { ...config, test: false, githubRateLimitMax: 1 }, githubService: service });
+  const path = '/api/github/getCommits/test';
+  await request(limitedApp).get(path).expect(200);
+  const allowed = await request(limitedApp).get(path).set('Origin', 'https://www.epilef.app').expect(429);
+  expect(allowed.headers['access-control-allow-origin']).toBe('https://www.epilef.app');
+  expect(allowed.headers['access-control-expose-headers']).toBe('Retry-After');
+  expect(allowed.headers['retry-after']).toBe('60');
+  const denied = await request(limitedApp).get(path).set('Origin', 'https://evil.example').expect(429);
+  expect(denied.headers['access-control-allow-origin']).toBeUndefined();
+  expect(service.getCommitsByWord).toHaveBeenCalledTimes(1);
 });

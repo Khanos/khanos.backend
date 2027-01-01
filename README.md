@@ -151,12 +151,15 @@ Use Node **24.x** and npm **11.x**. Copy `.env.example` to `.env`, supply a rand
 <details>
 <summary><strong>Frontend Admission & Multi-Bucket Rate Limiting</strong></summary>
 
-`POST /api/admission` uses the backend's shared counter/Redis connection for four independent `khanos.frontend` buckets:
+`POST /api/admission` uses the backend's shared counter/Redis connection for five independent `khanos.frontend` buckets:
 
 - **Aggregate owner**: 5000 requests / minute
 - **Per-IP owner**: 120 requests / minute
 - **Failed owner**: 20 requests / 10 minutes
 - **Public resolver**: 60 requests / minute
+- **Upload authorization**: 30 grants / hour per environment by default
+
+See [resource budgets and recovery](docs/resource-budgets.md) for deployment settings.
 
 Configure an independent server-only `RATE_LIMIT_SECRET` matching Vercel; it grants admission access only, never owner operations. Leaving it unset disables `/api/admission` safely with HTTP 503. The authenticated frontend asserts only Vercel's validated ingress IP, never arbitrary visitor forwarding headers. IPv6 `/56` grouping and hashed keys remain active. Authenticated admission pays the shared emergency ceiling (`RATE_LIMIT_SAFETY_MAX`, default 5000) and its frontend bucket while bypassing the unrelated per-egress-IP API quota. No extra Redis service, Vercel Firewall rule, or Vercel plan upgrade is required. See [operations and backend-first rollout](docs/url-security.md#frontend-admission).
 

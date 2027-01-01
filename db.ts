@@ -75,6 +75,8 @@ const mongoDB: DatabaseLifecycle = {
       autoIndex: false,
       autoCreate: false,
       serverSelectionTimeoutMS: 5000,
+      maxPoolSize: config.mongoPoolSize,
+      waitQueueTimeoutMS: 2000,
       socketTimeoutMS: 10000,
     });
     await requireUrlIndexes(UrlModel.collection);
